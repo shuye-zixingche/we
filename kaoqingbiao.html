@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考勤管理系统</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+* {box-sizing: border-box; font-family: "微软雅黑", sans-serif; margin: 0; padding: 0;}
+body {background: #f6f7f9;}
+
+.top-header {
+    height: 60px; line-height: 60px; padding: 0 20px; background: #fff;
+    border-bottom: 1px solid #ddd; display: flex; align-items: center; gap: 20px;
+}
+.top-header h1 {font-size: 20px; color: #333;}
+.curr-table-name {font-size: 16px; color: #007bff; font-weight: bold;}
+.tip-text {color: #dc3545; font-weight: bold; flex: 1; text-align: right;}
+
+.wrap {display: flex; height: calc(100vh - 60px);}
+.sidebar {
+    width: 240px; background: #fff; border-right: 1px solid #ddd;
+    padding: 15px; display: flex; flex-direction: column;
+}
+.sidebar-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee;
+}
+.sidebar-top h3 {font-size: 16px; color: #333;}
+.btn-new-table {background: #28a745; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;}
+.btn-clear-storage {background: #6c757d; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;}
+
+.sidebar-tool {padding: 10px 0; margin-bottom: 10px; border-bottom: 1px solid #eee;}
+.week-select-row {display: flex; gap: 5px; margin-bottom: 8px; align-items: center; flex-wrap: wrap;}
+.week-select-row input {width: 60px; padding: 4px; border: 1px solid #ccc; border-radius: 3px;}
+.sidebar-tool button {width: 100%; padding: 6px; font-size: 13px; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 6px;}
+.btn-read-week {background: #007bff; color: #fff;}
+.temp-data-tip {font-size: 12px; color: #666; margin-top: 5px; word-break: break-all;}
+
+.table-list {flex: 1; overflow-y: auto;}
+.table-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 8px; border-radius: 4px; margin-bottom: 6px;
+    cursor: pointer; border: 1px solid transparent;
+}
+.table-item.active {background: #eef5ff; border-color: #007bff;}
+.table-item:hover {background: #f0f4f9;}
+.table-name {flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.table-name input {width: 100%; border: 1px solid #007bff; padding: 2px 4px; outline: none; font-size:14px;}
+.item-btn-group {display: flex; gap: 4px;}
+.item-btn {border: none; background: transparent; cursor: pointer; font-size: 12px; padding: 2px 4px; border-radius: 3px;}
+.btn-rename:hover {background: #ff9800; color: #fff;}
+.btn-del:hover {background: #dc3545; color: #fff;}
+.empty-tip {text-align: center; color: #999; padding: 30px 0;}
+
+.main-content {flex: 1; padding: 20px; overflow-y: auto;}
+.remind {color:#28a745; margin:8px 0; font-weight:bold;}
+.controls {display:flex; gap:12px; margin-bottom:15px; flex-wrap:wrap; align-items:center;}
+.schedule-table-box {width:100%; margin:15px 0; border:1px solid #ccc; border-radius:6px; padding:10px; background:#fff;}
+.table-title {font-weight:bold; font-size:16px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;}
+.table-btn {padding:6px 10px; font-size:14px; border:none; border-radius:4px; cursor:pointer;}
+.btn-add-row {background:#28a745; color:white;}
+.btn-del-row {background:#dc3545; color:white;}
+.btn-paste {background:#ff9800; color:#fff;}
+.schedule-table {width:100%; border-collapse:collapse; margin-top:10px;}
+.schedule-table th, .schedule-table td {border:1px solid #ccc; padding:8px; text-align:center; min-width:180px;}
+.schedule-table th {background:#eef5ff;}
+.schedule-input {width:100%; padding:6px; border:1px solid #ccc; border-radius:4px;}
+input, button {padding:8px 12px; border:1px solid #ccc; border-radius:6px; font-size:14px; cursor:pointer;}
+button {background:#007bff; color:white; border:none;}
+button:disabled {background:#ccc; cursor: not-allowed;}
+.btn-green {background:#28a745;}
+.btn-orange {background:#ff9800;}
+.btn-red {background:#dc3545;}
+.btn-gray {background:#6c757d;}
+.btn-blue {background:#009688;}
+.import-excel {display: none;}
+
+.attend-table {border-collapse:collapse; width:100%; background:white; margin-top:10px;}
+.attend-table th, .attend-table td {border:1px solid #333; padding:8px; text-align:center; min-width:120px;}
+.attend-table th {background:#eef5ff; position:sticky; top:0; z-index:10;}
+.weekTitle {background:#d4e7ff; font-weight:bold;}
+.cell {position:relative; min-height:140px; padding-bottom:30px;}
+.editBtn {position:absolute; bottom:3px; right:3px; padding:3px 6px; font-size:12px; background:#ff9800; border:none; border-radius:4px; color:#fff;}
+.class-item {margin:4px 0; text-align:left; padding:2px 4px; border-bottom:1px dashed #eee;}
+.remark-item {margin:8px 0; color:#884400; font-style:italic; font-weight:bold; text-align:left;}
+.rest-day {background:#f1f1f1; color:#999;}
+.holiday-tag {color:#dc3545; font-weight:bold;}
+.makeup-tag {color:#ff9800; font-weight:bold;}
+
+.fold-box {width:100%; margin:15px 0; border:1px solid #ccc; border-radius:6px; overflow:hidden;}
+.fold-header {padding:10px; background:#e9ecef; cursor:pointer; text-align:center; font-weight:bold;}
+.fold-content {padding:15px; line-height:1.8; background:#fff; text-align:left; display:none;}
+.stat-box {margin:15px 0; padding:10px; background:#fff; border:1px solid #ccc; border-radius:6px;}
+.stat-group {display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0;}
+.stat-item {margin: 4px 0;}
+.stat-item label {cursor: pointer; user-select: none;}
+.undo-btn {background:#ff9800; color:#fff; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:12px; margin-left:8px;}
+
+.modal {display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999;}
+.modalContent {background:white; width:520px; max-height:90vh; overflow-y:auto; margin:50px auto; padding:20px; border-radius:10px; position:relative;}
+.modal-close {position:absolute; top:12px; right:15px; font-size:22px; cursor:pointer; color:#666;}
+.modal-close:hover {color:#f00;}
+.modal-row {display:flex; align-items:center; gap:8px; margin:6px 0;}
+.modal-row input {flex: 1; margin:0;}
+.people-item {margin:4px 0; display:flex; gap:5px;}
+.people-item input {flex:1;}
+.del-person-btn {background:#dc3545; color:#fff; border:none; padding:2px 6px; cursor:pointer; border-radius:3px;}
+
+.copy-modal {display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;}
+.copy-modal-content {background:#fff; width:500px; margin:80px auto; padding:20px; border-radius:8px;}
+.copy-textarea {width:100%; height:200px; margin:10px 0; padding:8px; resize:none;}
+
+.paste-modal {display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1001;}
+.paste-modal-content {background:#fff; width:600px; max-width:90%; margin:100px auto; padding:20px; border-radius:8px;}
+.paste-modal-content h3 {margin-bottom:12px; font-size:16px;}
+.paste-textarea {width:100%; height:220px; padding:8px; border:1px solid #ccc; border-radius:4px; resize:vertical; margin-bottom:12px; font-size:14px; font-family:inherit;}
+.paste-btn-group {text-align:right; display:flex; gap:10px; justify-content:flex-end;}
+</style>
+</head>
+<body>
+
+<div class="top-header">
+    <h1>考勤管理系统</h1>
+    <div class="curr-table-name" id="currTableName">未选择考勤表</div>
+    <div class="tip-text" id="globalTip"></div>
+</div>
+
+<div class="wrap">
+    <div class="sidebar">
+        <div class="sidebar-top">
+            <h3>考勤表列表</h3>
+            <div style="display:flex;gap:6px;">
+                <button class="btn-new-table" id="btnNewTable">+ 新建</button>
+                <button class="btn-clear-storage" id="btnClearStorage">清缓存</button>
+            </div>
+        </div>
+
+        <div class="sidebar-tool">
+            <div class="week-select-row">
+                <span>读取第</span>
+                <input type="number" id="startWeekInput" min="1" value="1">
+                <span>~ 第</span>
+                <input type="number" id="endWeekInput" min="1" value="2">
+                <span>周</span>
+            </div>
+            <button class="btn-read-week" id="btnReadWeek">读取两周值班数据</button>
+            <div class="temp-data-tip" id="tempDataTip">暂无读取数据</div>
+        </div>
+
+        <div class="table-list" id="tableList"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="fold-box">
+            <div class="fold-header" id="foldHeader">使用说明</div>
+            <div class="fold-content" id="foldContent">
+               1. 考勤表管理：左侧可新建多个独立考勤表，支持重命名、删除，点击条目即可切换当前编辑的表格<br>
+2. 生成考勤表：设置起始日期和总周数，点击「生成考勤表」自动生成带完整日期的考勤表格<br>
+3. 更新到当天：考勤表到期后，点击「更新到当天」自动向后补全周次至当日，自动延续单双周排班规则；当天已在表格内时按钮自动置灰不可点击<br>
+4. 刷新节假日：内置2025-2027年法定节假日与调班安排，点击可重新匹配全表日期状态<br>
+5. 单双周排班模板：
+    &nbsp;&nbsp;• 支持手动编辑单周、双周排班，可自由加行、删行<br>
+    &nbsp;&nbsp;• 点击「粘贴导入」可批量粘贴名单，支持每行5个（横向填充）或每行1个（纵向填充）<br>
+    &nbsp;&nbsp;• 自动识别空格、顿号、逗号、斜杠、制表符等分隔符，自动去除多余空行和空格<br>
+    &nbsp;&nbsp;• 填充后可一键撤销本次操作，避免误操作覆盖原有数据<br>
+    &nbsp;&nbsp;• 点击「应用排班」自动将模板批量填充到考勤表工作日，节假日、周末自动跳过<br>
+6. 考勤明细编辑：点击单元格右下角「修改」按钮，可编辑当日值班人员、添加备注<br>
+7. 区间统计：选择起止周数或日期，点击「统计」查看该区间每人值班天数<br>
+    &nbsp;&nbsp;• 每条结果前带复选框，支持勾选多条目合并累加<br>
+    &nbsp;&nbsp;• 适配同一人多班级编号的场景，自动提取姓名前缀为默认合并名，支持多轮次合并<br>
+8. 总统计：自动统计整张考勤表所有人的值班总天数，按天数从高到低排序<br>
+9. 读取两周数据：输入起止周数，可一键生成格式化值班文本，支持一键复制使用<br>
+10. Excel导入导出：
+    &nbsp;&nbsp;• 导出：将当前考勤表完整导出为Excel文件，人名用英文逗号分隔<br>
+    &nbsp;&nbsp;• 导入：选择Excel文件可直接填充到底部考勤主表，兼容逗号、顿号、换行多种人名格式<br>
+11. 数据存储：所有数据保存在本地浏览器，更换设备、清理浏览器缓存会丢失，重要数据请及时导出Excel备份
+            </div>
+        </div>
+
+        <div class="remind">基础设置</div>
+        <div class="controls">
+            <div><span>起始日期：</span><input type="date" class="start-date"></div>
+            <div><span>总周数：</span><input type="number" class="total-week" value="20" min="1"></div>
+            <button class="btn-build" id="btnBuild">生成考勤表</button>
+            <button class="btn-green" id="btnUpdateToday">更新到当天</button>
+            <button class="btn-refresh-holiday btn-green" id="btnRefreshHoliday">刷新节假日</button>
+            <label class="btn-orange">
+                <input type="file" class="import-excel" id="importExcel" accept=".xlsx,.xls"> 
+                导入Excel
+            </label>
+            <button class="btn-export" id="btnExport">导出Excel</button>
+            <button class="btn-clear btn-red" id="btnClearData">清空数据</button>
+        </div>
+
+        <div class="schedule-table-box">
+            <div class="table-title">
+                单周排班
+                <div>
+                    <button class="table-btn btn-paste" data-type="single">粘贴导入</button>
+                    <button class="table-btn btn-add-row" data-type="single">加行</button>
+                    <button class="table-btn btn-del-row" data-type="single">删行</button>
+                </div>
+            </div>
+            <table class="schedule-table">
+                <thead><tr><th>周一</th><th>周二</th><th>周三</th><th>周四</th><th>周五</th></tr></thead>
+                <tbody class="single-schedule-body"></tbody>
+            </table>
+        </div>
+
+        <div class="schedule-table-box">
+            <div class="table-title">
+                双周排班
+                <div>
+                    <button class="table-btn btn-paste" data-type="double">粘贴导入</button>
+                    <button class="table-btn btn-add-row" data-type="double">加行</button>
+                    <button class="table-btn btn-del-row" data-type="double">删行</button>
+                </div>
+            </div>
+            <table class="schedule-table">
+                <thead><tr><th>周一</th><th>周二</th><th>周三</th><th>周四</th><th>周五</th></tr></thead>
+                <tbody class="double-schedule-body"></tbody>
+            </table>
+        </div>
+
+        <div class="controls">
+            <button class="btn-apply btn-green" id="btnApply">应用排班</button>
+        </div>
+
+        <div class="remind">区间统计</div>
+        <div class="stat-group">
+            <div>起始周：<input type="number" class="stat-start-week" value="1"> 日期：<input type="date" class="stat-start-date"></div>
+            <div>结束周：<input type="number" class="stat-end-week"> 日期：<input type="date" class="stat-end-date"></div>
+            <button class="btn-stat btn-blue" id="btnStat">统计</button>
+        </div>
+
+        <div class="stat-box"><strong>统计结果：</strong><div class="stat-result">请选择</div></div>
+        <div class="stat-box"><strong>总统计：</strong><div class="total-stat">暂无数据</div></div>
+
+        <table class="attend-table">
+            <thead><tr><th>周次</th><th>周一</th><th>周二</th><th>周三</th><th>周四</th><th>周五</th><th>周六</th><th>周日</th></tr></thead>
+            <tbody class="attend-table-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal" id="editModal">
+    <div class="modalContent">
+        <span class="modal-close" id="modalClose">×</span>
+        <h3>修改当日考勤</h3>
+        <div class="modal-row"><label>日期：</label><input type="date" id="editDate" readonly></div>
+        <div class="modal-row"><label>周次：</label><input type="number" id="editWeek" readonly></div>
+        <p>值班人员 <button class="btn-gray" id="addPeopleBtn">新增</button></p>
+        <div id="editPeopleContainer"></div>
+        <div class="modal-row"><label>备注：</label><input type="text" id="editRemark"></div>
+        <button id="saveEditBtn" style="width:100%;margin-top:10px">保存</button>
+    </div>
+</div>
+
+<div class="copy-modal" id="copyModal">
+    <div class="copy-modal-content">
+        <h3>两周值班数据（可全选复制）</h3>
+        <textarea class="copy-textarea" id="copyText" readonly></textarea>
+        <div style="display:flex;gap:10px;">
+            <button id="copyBtn">一键复制</button>
+            <button id="closeCopyBtn">关闭</button>
+        </div>
+    </div>
+</div>
+
+<div class="paste-modal" id="pasteModal">
+    <div class="paste-modal-content">
+        <h3 id="pasteModalTitle">粘贴导入排班</h3>
+        <textarea class="paste-textarea" id="pasteTextarea" placeholder="请粘贴排班名单&#10;支持两种格式：&#10;1. 每行5个名字（对应周一到周五），分隔符支持顿号、逗号、空格、斜杠&#10;2. 每行1个名字，自动按列从周一到周五依次填充"></textarea>
+        <div class="paste-btn-group">
+            <button class="btn-gray" id="pasteCancelBtn">取消</button>
+            <button class="btn-green" id="pasteConfirmBtn">确定填充</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ========== 2025-2027 完整节假日+调班配置 ==========参考国务院
+// holiday 数组：填写所有放假的日期
+// workDay 数组：填写调休上班的日期
+const holidayConfig = {
+    2025: {
+        holiday: [
+            "2025-01-01",
+            "2025-01-28","2025-01-29","2025-01-30","2025-01-31","2025-02-01","2025-02-02","2025-02-03","2025-02-04",
+            "2025-04-04","2025-04-05","2025-04-06",
+            "2025-05-01","2025-05-02","2025-05-03","2025-05-04","2025-05-05",
+            "2025-05-31","2025-06-01","2025-06-02",
+            "2025-10-01","2025-10-02","2025-10-03","2025-10-04","2025-10-05","2025-10-06","2025-10-07","2025-10-08"
+        ],
+        workDay: ["2025-01-26","2025-02-08","2025-04-27","2025-09-28","2025-10-11"]
+    },
+    2026: {
+        holiday: [
+            "2026-01-01","2026-01-02","2026-01-03",
+            "2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23",
+            "2026-04-04","2026-04-05","2026-04-06",
+            "2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05",
+            "2026-06-19","2026-06-20","2026-06-21",
+            "2026-09-25","2026-09-26","2026-09-27",
+            "2026-10-01","2026-10-02","2026-10-03","2026-10-04","2026-10-05","2026-10-06","2026-10-07"
+        ],
+        workDay: ["2026-01-04","2026-02-14","2026-02-28","2026-05-09","2026-09-20","2026-10-10"]
+    },
+    2027: {
+        holiday: [
+            "2027-01-01","2027-01-02","2027-01-03",
+            "2027-02-05","2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-02-10","2027-02-11","2027-02-12",
+            "2027-04-04","2027-04-05","2027-04-06",
+            "2027-05-01","2027-05-02","2027-05-03","2027-05-04","2027-05-05",
+            "2027-06-18","2027-06-19","2027-06-20",
+            "2027-09-24","2027-09-25","2027-09-26",
+            "2027-10-01","2027-10-02","2027-10-03","2027-10-04","2027-10-05","2027-10-06","2027-10-07"
+        ],
+        workDay: ["2027-01-04","2027-01-31","2027-02-14","2027-05-08","2027-09-19","2027-10-09"]
+    }
+};
+
+let tableListData = [];
+let activeTableId = "";
+const STORAGE_KEY = "attendance_table_data";
+let currentStatMap = {};
+
+let singleScheduleBackup = null;
+let doubleScheduleBackup = null;
+let currentPasteType = "";
+
+const tableListEl = document.getElementById("tableList");
+const globalTip = document.getElementById("globalTip");
+const currTableNameEl = document.getElementById("currTableName");
+const startWeekInput = document.getElementById("startWeekInput");
+const endWeekInput = document.getElementById("endWeekInput");
+const tempDataTip = document.getElementById("tempDataTip");
+const copyModal = document.getElementById("copyModal");
+const copyText = document.getElementById("copyText");
+const pasteModal = document.getElementById("pasteModal");
+const pasteTextarea = document.getElementById("pasteTextarea");
+const btnUpdateToday = document.getElementById("btnUpdateToday");
+
+// ========== 通用工具函数 ==========
+function showTip(text){
+    globalTip.innerText = text;
+    setTimeout(()=>globalTip.innerText="",2000);
+}
+function saveToLocal(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tableListData));
+}
+function loadFromLocal(){
+    const s = localStorage.getItem(STORAGE_KEY);
+    if(s) tableListData = JSON.parse(s);
+}
+function getActiveTable(){
+    return tableListData.find(x=>x.id === activeTableId) || null;
+}
+function formatDate(date){
+    const d = new Date(date);
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+}
+function getDateStatus(dateStr){
+    const year = new Date(dateStr).getFullYear();
+    const config = holidayConfig[year] || {holiday:[], workDay:[]};
+    if(config.holiday.includes(dateStr)) return "holiday";
+    if(config.workDay.includes(dateStr)) return "work";
+    const day = new Date(dateStr).getDay();
+    if(day === 0 || day === 6) return "weekend";
+    return "normal";
+}
+
+function toHalfWidth(str){
+    return str.replace(/[\uff01-\uff5e]/g, function(ch){
+        return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
+    }).replace(/\u3000/g, " ");
+}
+
+function parsePasteText(text){
+    let t = toHalfWidth(text);
+    let lines = t.split(/\r?\n/);
+    let result = [];
+
+    lines.forEach(line=>{
+        line = line.trim();
+        if(!line) return;
+        line = line.replace(/[、,\/ \t]/g, ",");
+        line = line.replace(/,+/g, ",").replace(/^,|,$/g, "");
+        let items = line.split(",").map(item=>item.trim()).filter(item=>item);
+        if(items.length > 0) result.push(items);
+    });
+    return result;
+}
+
+// ========== 重命名功能 ==========
+function startRename(tableId, nameEl, e){
+    e.stopPropagation();
+    const t = tableListData.find(x=>x.id === tableId);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = t.name;
+    nameEl.innerHTML = "";
+    nameEl.appendChild(input);
+    
+    setTimeout(()=>{
+        input.focus();
+        input.select();
+    }, 0);
+
+    const saveName = () => {
+        let val = input.value.trim() || "未命名";
+        t.name = val;
+        saveToLocal();
+        renderTableList();
+        if(activeTableId === tableId) currTableNameEl.innerText = val;
+        showTip("重命名成功");
+    };
+
+    input.onblur = saveName;
+    input.onkeydown = function(ev){
+        ev.stopPropagation();
+        if(ev.key === "Enter") input.blur();
+    };
+    input.onclick = ev => { ev.stopPropagation(); };
+    input.onmousedown = ev => ev.stopPropagation();
+    input.onmouseup = ev => ev.stopPropagation();
+}
+
+function createNewTable(){
+    const id = "table_"+Date.now();
+    tableListData.push({
+        id, name:"新建考勤表", startDate:"2026-01-01", totalWeek:20,
+        currentYear:2026, tableData:[],
+        singleScheduleData:[["","","","",""]],
+        doubleScheduleData:[["","","","",""]]
+    });
+    activeTableId = id;
+    saveToLocal();
+    renderTableList();
+    renderCurrentTableData();
+    showTip("新建考勤表成功");
+}
+
+function delTable(id, e){
+    e.stopPropagation();
+    if(!confirm("确定删除该考勤表？")) return;
+    tableListData = tableListData.filter(x=>x.id !== id);
+    activeTableId = tableListData.length ? tableListData[0].id : "";
+    saveToLocal();
+    renderTableList();
+    renderCurrentTableData();
+    showTip("删除成功");
+}
+
+function switchTable(id){
+    activeTableId = id;
+    const t = getActiveTable();
+    currTableNameEl.innerText = t.name;
+    singleScheduleBackup = null;
+    doubleScheduleBackup = null;
+    document.querySelectorAll(".undo-btn").forEach(btn=>btn.remove());
+    renderTableList();
+    renderCurrentTableData();
+}
+
+function renderTableList(){
+    tableListEl.innerHTML = "";
+    if(tableListData.length === 0){
+        tableListEl.innerHTML = '<div class="empty-tip">请新建考勤表</div>';
+        currTableNameEl.innerText = "未选择";
+        return;
+    }
+    tableListData.forEach(item=>{
+        const div = document.createElement("div");
+        div.className = "table-item" + (item.id === activeTableId ? " active" : "");
+        div.dataset.tid = item.id;
+        div.innerHTML = `
+            <div class="table-name">${item.name}</div>
+            <div class="item-btn-group">
+                <button class="item-btn btn-rename">重命名</button>
+                <button class="item-btn btn-del">删除</button>
+            </div>
+        `;
+        tableListEl.appendChild(div);
+    });
+
+    tableListEl.querySelectorAll(".table-item").forEach(item=>{
+        const tid = item.dataset.tid;
+        const nameBox = item.querySelector(".table-name");
+        const btnRename = item.querySelector(".btn-rename");
+        const btnDel = item.querySelector(".btn-del");
+
+        btnRename.addEventListener("click", ev=>startRename(tid, nameBox, ev));
+        btnDel.addEventListener("click", ev=>delTable(tid, ev));
+        item.addEventListener("click", ev=>{
+            if(ev.target.classList.contains("item-btn") || ev.target.tagName === "INPUT") return;
+            switchTable(tid);
+        });
+    });
+}
+
+// ========== 排班表渲染 ==========
+function renderSchedule(type, data){
+    const selector = type === "single" ? ".single-schedule-body" : ".double-schedule-body";
+    const body = document.querySelector(selector);
+    body.innerHTML = "";
+    data.forEach((row,i)=>{
+        const tr = document.createElement("tr");
+        let html = "";
+        for(let c=0;c<5;c++){
+            html += `<td><input class="schedule-input" value="${row[c]}" data-type="${type}" data-row="${i}" data-col="${c}"></td>`;
+        }
+        tr.innerHTML = html;
+        tr.querySelectorAll(".schedule-input").forEach(inp=>{
+            inp.oninput = ()=>{
+                const t = getActiveTable();
+                const d = inp.dataset.type==="single" ? t.singleScheduleData : t.doubleScheduleData;
+                d[inp.dataset.row][inp.dataset.col] = inp.value.trim();
+                saveToLocal();
+            };
+        });
+        body.appendChild(tr);
+    });
+}
+
+// ========== 考勤主表渲染 ==========
+function renderCurrentTableData(){
+    const t = getActiveTable();
+    if(!t) return;
+    singleScheduleBackup = null;
+    doubleScheduleBackup = null;
+    document.querySelectorAll(".undo-btn").forEach(btn=>btn.remove());
+
+    document.querySelector(".start-date").value = t.startDate;
+    document.querySelector(".total-week").value = t.totalWeek;
+    renderSchedule("single", t.singleScheduleData);
+    renderSchedule("double", t.doubleScheduleData);
+    renderAttendTable(t);
+    refreshTotalStat();
+    refreshUpdateBtnState(); // 更新按钮状态
+}
+
+function renderAttendTable(t){
+    const body = document.querySelector(".attend-table-body");
+    body.innerHTML = "";
+    t.tableData.forEach((week,idx)=>{
+        let html = `<tr><td class="weekTitle">第${idx+1}周</td>`;
+        week.forEach(day=>{
+            const dateStr = formatDate(day.date);
+            day.date = dateStr;
+            day.status = getDateStatus(dateStr);
+
+            let cls = "cell";
+            let txt = `<div>${dateStr}</div>`;
+
+            if(day.status === "holiday"){
+                cls += " rest-day";
+                txt += "<div class='holiday-tag'>法定节假日</div>";
+            }else if(day.status === "work"){
+                txt += "<div class='makeup-tag'>周末调班</div>";
+            }else if(day.status === "weekend"){
+                cls += " rest-day";
+                txt += "<div>周末休息</div>";
+            }
+
+            day.people.forEach(p=>txt+=`<div class="class-item">${p.name}</div>`);
+            if(day.remark) txt+=`<div class="remark-item">${day.remark}</div>`;
+            // 仅修改按钮可点击，整格不再触发编辑
+            html += `<td class="${cls}">${txt}<button class="editBtn" onclick="openEdit(${day.week},${day.dayIdx}); event.stopPropagation();">修改</button></td>`;
+        });
+        html += `</tr>`;
+        body.innerHTML += html;
+    });
+}
+
+// ========== 生成考勤表 & 刷新节假日 ==========
+function buildAttendTable(){
+    const t = getActiveTable();
+    if(!t) return showTip("请先新建考勤表");
+    const s = document.querySelector(".start-date").value;
+    const w = +document.querySelector(".total-week").value;
+    if(!s || w<1) return showTip("请填写正确日期和周数");
+
+    t.startDate = formatDate(s);
+    t.totalWeek = w;
+    t.tableData = [];
+
+    let mon = new Date(t.startDate);
+    const off = mon.getDay() === 0 ? 6 : mon.getDay() - 1;
+    mon.setDate(mon.getDate() - off);
+
+    for(let i=0;i<w;i++){
+        const week = [];
+        let d = new Date(mon);
+        mon.setDate(mon.getDate()+7);
+        for(let j=0;j<7;j++){
+            const ds = formatDate(d);
+            week.push({
+                date: ds, week: i+1, dayIdx: j,
+                people: [], remark: "",
+                status: getDateStatus(ds)
+            });
+            d.setDate(d.getDate()+1);
+        }
+        t.tableData.push(week);
+    }
+    saveToLocal();
+    renderCurrentTableData();
+    showTip("考勤表生成成功");
+}
+
+function refreshHoliday(){
+    const t = getActiveTable();
+    if(!t || !t.tableData.length) return showTip("请先生成考勤表");
+    t.tableData.forEach(week=>{
+        week.forEach(day=>{
+            day.date = formatDate(day.date);
+            day.status = getDateStatus(day.date);
+        });
+    });
+    saveToLocal();
+    renderCurrentTableData();
+    showTip("节假日刷新完成");
+}
+
+// ========== 新增：更新到当天功能 ==========
+function updateToToday(){
+    const t = getActiveTable();
+    if(!t) return showTip("请先选择考勤表");
+    if(!t.tableData.length) return showTip("请先生成考勤表");
+
+    const today = formatDate(new Date());
+    const lastWeek = t.tableData[t.tableData.length - 1];
+    const lastDate = lastWeek[lastWeek.length - 1].date;
+
+    if(today <= lastDate){
+        showTip("当天已在考勤表中");
+        return;
+    }
+
+    // 计算需要补充的周数
+    let startDate = new Date(lastDate);
+    startDate.setDate(startDate.getDate() + 1); // 下一天即下周一
+    const todayDate = new Date(today);
+    const diffDays = Math.ceil((todayDate - startDate) / (1000*60*60*24));
+    const addWeeks = Math.ceil((diffDays + 1) / 7);
+
+    let currentMonday = startDate;
+    let currentWeekNum = t.tableData.length + 1;
+
+    for(let i=0; i<addWeeks; i++){
+        const week = [];
+        let d = new Date(currentMonday);
+        currentMonday.setDate(currentMonday.getDate() + 7);
+
+        for(let j=0; j<7; j++){
+            const ds = formatDate(d);
+            week.push({
+                date: ds, week: currentWeekNum, dayIdx: j,
+                people: [], remark: "",
+                status: getDateStatus(ds)
+            });
+            d.setDate(d.getDate()+1);
+        }
+
+        // 应用对应单双周排班
+        const sch = currentWeekNum % 2 === 1 ? t.singleScheduleData : t.doubleScheduleData;
+        for(let k=0; k<5; k++){
+            const day = week[k];
+            if(day.status === "normal" || day.status === "work"){
+                sch.forEach(r => r[k] && day.people.push({name: r[k]}));
+            }
+        }
+
+        t.tableData.push(week);
+        currentWeekNum++;
+    }
+
+    t.totalWeek = t.tableData.length;
+    saveToLocal();
+    renderCurrentTableData();
+    showTip(`已更新到当天，新增${addWeeks}周`);
+}
+
+function refreshUpdateBtnState(){
+    const t = getActiveTable();
+    if(!t || !t.tableData.length){
+        btnUpdateToday.disabled = true;
+        return;
+    }
+    const today = formatDate(new Date());
+    const lastWeek = t.tableData[t.tableData.length - 1];
+    const lastDate = lastWeek[lastWeek.length - 1].date;
+    btnUpdateToday.disabled = today <= lastDate;
+}
+
+// ========== 总统计 ==========
+function refreshTotalStat(){
+    const t = getActiveTable();
+    if(!t || !t.tableData.length){
+        document.querySelector(".total-stat").innerText = "暂无数据";
+        return;
+    }
+    const map = {};
+    t.tableData.forEach(week=>{
+        week.forEach(d=>{
+            d.people.forEach(p=>map[p.name]=(map[p.name]||0)+1);
+        });
+    });
+    let html = "";
+    Object.entries(map).sort((a,b)=>b[1]-a[1]).forEach(([n,c])=>html+=`${n}：${c}天<br>`);
+    document.querySelector(".total-stat").innerHTML = html || "暂无数据";
+}
+
+// ========== 统计结果 + 合并累加功能 ==========
+function renderStatResult() {
+    const container = document.querySelector(".stat-result");
+    const entries = Object.entries(currentStatMap).sort((a,b)=>b[1]-a[1]);
+    if(entries.length === 0) {
+        container.innerHTML = "该区间无值班数据";
+        return;
+    }
+    let html = "";
+    entries.forEach(([name, count]) => {
+        html += `<div class="stat-item">
+            <label><input type="checkbox" class="stat-checkbox" value="${name}"> ${name}：${count}天</label>
+        </div>`;
+    });
+    html += `<div style="margin-top:10px;">
+        <button class="btn-gray" id="btnMergeStat" style="padding:4px 12px;font-size:13px;">合并选中项累加</button>
+    </div>`;
+    container.innerHTML = html;
+    document.getElementById("btnMergeStat").addEventListener("click", mergeSelectedStat);
+}
+
+function mergeSelectedStat() {
+    const checkboxes = document.querySelectorAll(".stat-checkbox:checked");
+    const selectedNames = Array.from(checkboxes).map(cb => cb.value);
+    if(selectedNames.length < 2) {
+        alert("请至少选择2项进行合并");
+        return;
+    }
+    let total = 0;
+    selectedNames.forEach(name => {
+        total += currentStatMap[name] || 0;
+    });
+    const defaultName = selectedNames[0].replace(/\d+$/, '');
+    const newName = prompt("请输入合并后的名称：", defaultName);
+    if(!newName || !newName.trim()) return;
+    const trimmedName = newName.trim();
+
+    selectedNames.forEach(name => {
+        delete currentStatMap[name];
+    });
+    currentStatMap[trimmedName] = (currentStatMap[trimmedName] || 0) + total;
+    renderStatResult();
+}
+
+// ========== 粘贴导入功能 ==========
+function openPasteModal(type){
+    currentPasteType = type;
+    document.getElementById("pasteModalTitle").innerText = type === "single" ? "粘贴导入 - 单周排班" : "粘贴导入 - 双周排班";
+    pasteTextarea.value = "";
+    pasteModal.style.display = "block";
+    setTimeout(()=>pasteTextarea.focus(), 0);
+}
+
+function closePasteModal(){
+    pasteModal.style.display = "none";
+    currentPasteType = "";
+}
+
+function doPasteFill(){
+    const t = getActiveTable();
+    if(!t) {showTip("请先选择考勤表"); closePasteModal(); return;}
+    const text = pasteTextarea.value;
+    if(!text.trim()) {showTip("请粘贴内容"); return;}
+
+    const rows = parsePasteText(text);
+    if(rows.length === 0) {showTip("未解析到有效内容"); return;}
+
+    const dataKey = currentPasteType === "single" ? "singleScheduleData" : "doubleScheduleData";
+    const originalData = JSON.parse(JSON.stringify(t[dataKey]));
+
+    const allSingle = rows.every(row => row.length === 1);
+    let newData = [];
+
+    if(allSingle){
+        const allNames = rows.map(row => row[0]);
+        const totalRows = Math.ceil(allNames.length / 5);
+        for(let i=0; i<totalRows; i++) newData.push(["","","","",""]);
+        let nameIndex = 0;
+        for(let col=0; col<5; col++){
+            for(let row=0; row<totalRows; row++){
+                if(nameIndex < allNames.length){
+                    newData[row][col] = allNames[nameIndex];
+                    nameIndex++;
+                }
+            }
+        }
+    }else{
+        newData = rows.map(row => {
+            let filled = row.slice(0,5);
+            while(filled.length < 5) filled.push("");
+            return filled;
+        });
+    }
+
+    if(currentPasteType === "single") singleScheduleBackup = originalData;
+    else doubleScheduleBackup = originalData;
+
+    t[dataKey] = newData;
+    saveToLocal();
+    renderSchedule(currentPasteType, newData);
+    closePasteModal();
+    showTip("填充成功");
+
+    const boxSelector = currentPasteType === "single" ? ".single-schedule-body" : ".double-schedule-body";
+    const titleBtnBox = document.querySelector(boxSelector).closest(".schedule-table-box").querySelector(".table-title div");
+    const oldUndo = titleBtnBox.querySelector(".undo-btn");
+    if(oldUndo) oldUndo.remove();
+
+    const undoBtn = document.createElement("button");
+    undoBtn.className = "undo-btn";
+    undoBtn.innerText = "撤销本次填充";
+    undoBtn.addEventListener("click", undoPasteFill);
+    titleBtnBox.appendChild(undoBtn);
+}
+
+function undoPasteFill(){
+    const t = getActiveTable();
+    if(!t) return;
+    const dataKey = currentPasteType === "single" ? "singleScheduleData" : "doubleScheduleData";
+    const backup = currentPasteType === "single" ? singleScheduleBackup : doubleScheduleBackup;
+    if(!backup){ showTip("无可撤销内容"); return; }
+
+    t[dataKey] = backup;
+    saveToLocal();
+    renderSchedule(currentPasteType, backup);
+
+    const boxSelector = currentPasteType === "single" ? ".single-schedule-body" : ".double-schedule-body";
+    const titleBtnBox = document.querySelector(boxSelector).closest(".schedule-table-box").querySelector(".table-title div");
+    const undoBtn = titleBtnBox.querySelector(".undo-btn");
+    if(undoBtn) undoBtn.remove();
+
+    if(currentPasteType === "single") singleScheduleBackup = null;
+    else doubleScheduleBackup = null;
+    showTip("已撤销填充");
+}
+
+// ========== Excel 导入导出 ==========
+function exportExcel(){
+    const t = getActiveTable();
+    if(!t || !t.tableData.length) return showTip("无数据可导出");
+    const headers = ["周次","周一","周二","周三","周四","周五","周六","周日"];
+    const data = [headers];
+
+    t.tableData.forEach((week, idx)=>{
+        const row = [`第${idx+1}周`];
+        week.forEach(day=>{
+            let cell = day.date + "\n";
+            if(day.status === "holiday") cell += "法定节假日\n";
+            else if(day.status === "work") cell += "周末调班\n";
+            else if(day.status === "weekend") cell += "周末休息\n";
+            if(day.people.length > 0){
+                cell += day.people.map(p=>p.name).join(",") + "\n";
+            }
+            if(day.remark) cell += "备注：" + day.remark;
+            row.push(cell);
+        });
+        data.push(row);
+    });
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    XLSX.utils.book_append_sheet(wb, ws, "考勤表");
+    XLSX.writeFile(wb, t.name + "_考勤表.xlsx");
+    showTip("导出成功");
+}
+
+function importExcel(file){
+    const reader = new FileReader();
+    reader.onload = function(e){
+        try{
+            const arr = new Uint8Array(e.target.result);
+            const wb = XLSX.read(arr, {type:"array"});
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const json = XLSX.utils.sheet_to_json(ws, {header:1});
+            const t = getActiveTable();
+            if(!t) return showTip("请先选择考勤表");
+
+            const newTableData = [];
+            for(let i = 1; i < json.length; i++){
+                const row = json[i];
+                if(!row[0]) continue;
+                const weekData = [];
+                for(let c = 1; c <= 7; c++){
+                    const cellText = String(row[c] || "").trim();
+                    const lines = cellText.split("\n").map(x=>x.trim()).filter(Boolean);
+                    
+                    let dateStr = "";
+                    let people = [];
+                    let remark = "";
+
+                    lines.forEach(line=>{
+                        if(/^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/.test(line)){
+                            dateStr = formatDate(line.replace(/\//g, '-'));
+                        }else if(line.startsWith("备注：")){
+                            remark = line.replace("备注：", "");
+                        }else if(line !== "法定节假日" && line !== "周末调班" && line !== "周末休息"){
+                            const names = line.split(/[、,，]/).map(n=>n.trim()).filter(n=>n);
+                            names.forEach(name=>{
+                                if(name) people.push({name: name});
+                            });
+                        }
+                    });
+
+                    if(!dateStr){
+                        const baseDate = new Date(t.startDate);
+                        const dayOffset = (i-1)*7 + (c-1);
+                        baseDate.setDate(baseDate.getDate() + dayOffset);
+                        dateStr = formatDate(baseDate);
+                    }
+
+                    weekData.push({
+                        date: dateStr,
+                        week: i,
+                        dayIdx: c-1,
+                        people: people,
+                        remark: remark,
+                        status: getDateStatus(dateStr)
+                    });
+                }
+                newTableData.push(weekData);
+            }
+
+            t.tableData = newTableData;
+            t.totalWeek = newTableData.length;
+            saveToLocal();
+            renderCurrentTableData();
+            showTip("Excel导入成功，已填充考勤主表");
+        }catch(err){
+            console.error(err);
+            showTip("导入失败，请检查文件格式");
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+// ========== 读取两周值班数据 ==========
+function readTwoWeekData(){
+    const t = getActiveTable();
+    if(!t || !t.tableData.length) return showTip("请先生成考勤表");
+    let s = parseInt(startWeekInput.value);
+    let e = parseInt(endWeekInput.value);
+    if(isNaN(s) || isNaN(e) || s<1 || e<s || e>t.tableData.length){
+        return showTip("周数范围错误");
+    }
+
+    let content = `===== 第${s}~${e}周 值班数据 =====\n`;
+    const weekTxt = ["周一","周二","周三","周四","周五","周六","周日"];
+
+    for(let w = s-1; w <= e-1; w++){
+        const weekData = t.tableData[w];
+        content += `\n【第${w+1}周】\n`;
+        weekData.forEach((day,idx)=>{
+            let names = day.people.map(p=>p.name).join("、") || "无";
+            let status = "";
+            if(day.status === "holiday") status = "【法定节假日】";
+            else if(day.status === "work") status = "【周末调班】";
+            else if(day.status === "weekend") status = "【周末休息】";
+            content += `${weekTxt[idx]} ${day.date} ${status}：${names}\n`;
+        });
+    }
+
+    copyText.value = content;
+    copyModal.style.display = "block";
+    tempDataTip.innerText = "已读取，可复制内容";
+}
+
+// ========== 复制功能 ==========
+async function copyContent(){
+    const text = copyText.value;
+    try{
+        await navigator.clipboard.writeText(text);
+        showTip("复制成功");
+    }catch(err){
+        copyText.select();
+        document.execCommand("copy");
+        showTip("复制成功");
+    }
+}
+
+// ========== 编辑考勤弹窗 ==========
+function openEdit(week, day){
+    const t = getActiveTable();
+    const d = t.tableData[week-1][day];
+    document.getElementById("editDate").value = d.date;
+    document.getElementById("editWeek").value = week;
+    document.getElementById("editRemark").value = d.remark;
+    const box = document.getElementById("editPeopleContainer");
+    box.innerHTML = "";
+    d.people.forEach(p=>addPeopleLine(p.name));
+    if(!d.people.length) addPeopleLine();
+    document.getElementById("editModal").style.display = "block";
+}
+
+function addPeopleLine(val=""){
+    const box = document.getElementById("editPeopleContainer");
+    const div = document.createElement("div");
+    div.className = "people-item";
+    div.innerHTML = `<input type="text" value="${val}" placeholder="姓名"><button class="del-person-btn" onclick="this.parentElement.remove()">删除</button>`;
+    box.appendChild(div);
+}
+
+function saveEdit(){
+    const t = getActiveTable();
+    const week = +document.getElementById("editWeek").value;
+    const dateVal = document.getElementById("editDate").value;
+    const dayItem = t.tableData[week-1].find(d=>d.date === dateVal);
+    
+    const names = Array.from(document.querySelectorAll("#editPeopleContainer input"))
+        .map(i=>i.value.trim()).filter(Boolean);
+    dayItem.people = names.map(n=>({name:n}));
+    dayItem.remark = document.getElementById("editRemark").value.trim();
+    
+    saveToLocal();
+    renderCurrentTableData();
+    closeModal();
+    showTip("保存成功");
+}
+
+function closeModal(){
+    document.getElementById("editModal").style.display = "none";
+}
+
+// ========== 全局事件绑定 ==========
+document.addEventListener("DOMContentLoaded", function(){
+    // 核心按钮
+    document.getElementById("btnNewTable").addEventListener("click", createNewTable);
+    document.getElementById("btnClearStorage").addEventListener("click", function(){
+        if(!confirm("确定清空所有本地数据？页面将刷新！")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        tableListData = [];
+        activeTableId = "";
+        location.reload();
+    });
+    document.getElementById("btnClearData").addEventListener("click", function(){
+        const t = getActiveTable();
+        if(!t){showTip("请先选择考勤表");return;}
+        if(!confirm("确定清空当前表格所有考勤数据？")) return;
+        t.tableData = [];
+        t.singleScheduleData = [["","","","",""]];
+        t.doubleScheduleData = [["","","","",""]];
+        saveToLocal();
+        renderCurrentTableData();
+        showTip("数据已清空");
+    });
+
+    // 生成&刷新
+    document.getElementById("btnBuild").addEventListener("click", buildAttendTable);
+    document.getElementById("btnRefreshHoliday").addEventListener("click", refreshHoliday);
+    document.getElementById("btnUpdateToday").addEventListener("click", updateToToday);
+
+    // 排班按钮
+    document.querySelectorAll(".btn-add-row").forEach(btn=>{
+        btn.addEventListener("click", function(){
+            const t = getActiveTable();
+            if(!t) return showTip("请先选择考勤表");
+            const type = this.dataset.type;
+            const data = type==="single" ? t.singleScheduleData : t.doubleScheduleData;
+            data.push(["","","","",""]);
+            saveToLocal();
+            renderSchedule(type, data);
+        });
+    });
+    document.querySelectorAll(".btn-del-row").forEach(btn=>{
+        btn.addEventListener("click", function(){
+            const t = getActiveTable();
+            if(!t) return showTip("请先选择考勤表");
+            const type = this.dataset.type;
+            const data = type==="single" ? t.singleScheduleData : t.doubleScheduleData;
+            if(data.length <=1) return showTip("至少保留一行");
+            data.pop();
+            saveToLocal();
+            renderSchedule(type, data);
+        });
+    });
+    document.querySelectorAll(".btn-paste").forEach(btn=>{
+        btn.addEventListener("click", function(){
+            openPasteModal(this.dataset.type);
+        });
+    });
+
+    // 粘贴弹窗
+    document.getElementById("pasteCancelBtn").addEventListener("click", closePasteModal);
+    document.getElementById("pasteConfirmBtn").addEventListener("click", doPasteFill);
+    pasteModal.addEventListener("click", function(e){
+        if(e.target === pasteModal) closePasteModal();
+    });
+
+    // 应用排班
+    document.getElementById("btnApply").addEventListener("click", function(){
+        const t = getActiveTable();
+        if(!t || !t.tableData.length) return showTip("请先生成考勤表");
+        t.tableData.forEach((week, idx) => {
+            const sch = (idx+1)%2 ===1 ? t.singleScheduleData : t.doubleScheduleData;
+            for (let i=0;i<5;i++){
+                const day = week[i];
+                if (day.status === "normal" || day.status === "work"){
+                    day.people = [];
+                    sch.forEach(r => r[i] && day.people.push({name:r[i]}));
+                }
+            }
+        });
+        saveToLocal();
+        renderCurrentTableData();
+        showTip("排班应用成功");
+    });
+
+    // 区间统计
+    const startDateInput = document.querySelector(".stat-start-date");
+    const endDateInput = document.querySelector(".stat-end-date");
+    const sWeek = document.querySelector(".stat-start-week");
+    const eWeek = document.querySelector(".stat-end-week");
+
+    startDateInput.addEventListener("change", ()=>{
+        const t = getActiveTable();
+        if(!t) return;
+        const diff = Math.floor((new Date(startDateInput.value) - new Date(t.startDate)) / (1000*60*60*24));
+        const w = Math.floor(diff/7) + 1;
+        sWeek.value = Math.max(1, w);
+    });
+    endDateInput.addEventListener("change", ()=>{
+        const t = getActiveTable();
+        if(!t) return;
+        const diff = Math.floor((new Date(endDateInput.value) - new Date(t.startDate)) / (1000*60*60*24));
+        const w = Math.floor(diff/7) + 1;
+        eWeek.value = Math.max(1, w);
+    });
+
+    document.getElementById("btnStat").addEventListener("click", function(){
+        const t = getActiveTable();
+        if(!t || !t.tableData.length) return alert("请先生成考勤数据");
+        const s = +sWeek.value;
+        const e = +eWeek.value;
+        if(!s || !e || s>e) return alert("起止周数错误");
+        const map = {};
+        for(let i=s-1;i<=e-1;i++){
+            if(!t.tableData[i]) continue;
+            t.tableData[i].forEach(d=>{
+                d.people.forEach(p=>map[p.name]=(map[p.name]||0)+1);
+            });
+        }
+        currentStatMap = map;
+        renderStatResult();
+        refreshTotalStat();
+    });
+
+    // Excel导入导出
+    document.getElementById("importExcel").addEventListener("change", function(e){
+        const file = e.target.files[0];
+        if(file) importExcel(file);
+        this.value = "";
+    });
+    document.getElementById("btnExport").addEventListener("click", exportExcel);
+
+    // 读取两周数据
+    document.getElementById("btnReadWeek").addEventListener("click", readTwoWeekData);
+    document.getElementById("closeCopyBtn").addEventListener("click", ()=>copyModal.style.display="none");
+    document.getElementById("copyBtn").addEventListener("click", copyContent);
+
+    // 编辑弹窗
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    document.getElementById("addPeopleBtn").addEventListener("click", ()=>addPeopleLine());
+    document.getElementById("saveEditBtn").addEventListener("click", saveEdit);
+
+    // 折叠说明
+    document.getElementById("foldHeader").addEventListener("click", ()=>{
+        const c = document.getElementById("foldContent");
+        c.style.display = c.style.display === "block" ? "none" : "block";
+    });
+
+    // 初始化
+    loadFromLocal();
+    renderTableList();
+    renderCurrentTableData();
+});
+</script>
+</body>
+</html>
