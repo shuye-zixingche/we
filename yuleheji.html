@@ -11,13 +11,11 @@
             box-sizing: border-box;
             font-family: "微软雅黑", sans-serif;
         }
-        /* 默认白色背景 */
         body {
             background: #f5f7fa;
             padding: 20px;
-            transition: background 0.4s ease; /* 平滑过渡 */
+            transition: background 0.4s ease;
         }
-        /* 女巫页黑紫色背景 */
         body.poison-bg {
             background: #1a102e;
         }
@@ -29,7 +27,6 @@
             padding: 25px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
-        /* 女巫页容器半透明黑紫 */
         body.poison-bg .container {
             background: #2b1b4a;
             box-shadow: 0 0 30px rgba(128, 0, 255, 0.4);
@@ -39,7 +36,6 @@
             text-align: center;
             margin-bottom: 20px;
         }
-        /* 女巫页标题变色 */
         body.poison-bg h1 {
             color: #e0b0ff;
             text-shadow: 0 0 10px #8000ff;
@@ -144,7 +140,7 @@
             border: 1px solid #ccc;
             cursor: pointer;
         }
-        #playerCount {
+        #playerCount, #spyCount, #wolfCount {
             width: 70px;
             height: 40px;
             text-align: center;
@@ -166,6 +162,9 @@
             min-height: 60px;
             margin: 10px 0;
             text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .a-result {
             font-size: 24px;
@@ -180,6 +179,14 @@
             font-weight: bold;
             display: none;
             text-align: center;
+        }
+        /* 身份区被隐藏后的提示语样式（避免用 28px 大字显示提示） */
+        .cover-hint {
+            font-size: 17px !important;
+            font-weight: normal !important;
+            color: #888 !important;
+            line-height: 1.6;
+            padding: 0 10px;
         }
         .result-area {
             margin-top: 10px;
@@ -218,15 +225,29 @@
         .center-btn {
             text-align: center;
         }
+        .word-pair {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            width: 100%;
+        }
+        .word-pair .pair-item {
+            flex: 1;
+        }
+        .word-pair .pair-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
 
-        /* 1. 你画我 - 橙 */
+        /* 1. 你画我猜 - 橙 */
         #draw .section { background: #fff5fa; }
         #draw .fold-title { color: #ff9800; }
         #draw .fold-btn { background: #ff9800; }
         #draw .btn { background: #ff9800; color:white; }
         #draw .num-btn { background: #ff9800; color:white; }
 
-        /* 2. 默契 - 绿 */
+        /* 2. 默契大挑战 - 绿 */
         #team .section { background: #f1f8e9; }
         #team .fold-title { color: #4caf50; }
         #team .fold-btn { background: #4caf50; }
@@ -290,7 +311,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 28px;
+            font-size: 36px;
             font-weight: bold;
             color: white;
             cursor: pointer;
@@ -299,8 +320,8 @@
         }
         #match .card.flipped {
             background: #ffffff;
-            color: #4a90e2;
             border: 2px solid #4a90e2;
+            color: #333;
         }
         #match .card.matched {
             visibility: hidden;
@@ -339,13 +360,34 @@
             margin-bottom: 20px;
             line-height: 1.7;
         }
+        #match .theme-tip {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .theme-list {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+        }
+        .theme-list p {
+            margin: 4px 0;
+            font-size: 15px;
+        }
 
-        /* 9. 女巫的毒药 - 暗黑紫（继承背景） */
+        /* 9. 女巫的毒药 - 暗黑紫 */
         #poison .section { background: transparent; }
         #poison .fold-title { color: #e0b0ff; }
         #poison .fold-btn { background: #8000ff; }
         #poison .btn { background: #8000ff; color:white; }
         #poison .num-btn { background: #8000ff; color:white; }
+        #poison .fold-content {
+            background: #ffffff;
+            color: #333;
+            padding: 15px;
+            border-radius: 8px;
+        }
         #poison .grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -383,11 +425,130 @@
             border-color: #4cd964;
             color: #4cd964;
         }
+
+        /* 10. 序列记忆 - 青绿 */
+        #memory .section { background: #f0faf9; }
+        #memory .rule-box {
+            background: #fff8e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            color: #666;
+            font-size: 14px;
+        }
+        #memory .control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        #memory .btn { background: #4ecdc4; color:white; }
+        #memory .btn:hover { background: #3dbdb5; }
+        #memory .btn.active { background: #2aad9f; }
+        #memory .btn.secondary { background: #6c757d; }
+        #memory .btn.secondary:hover { background: #5a6268; }
+        #memory .status-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            min-width: 80px;
+            text-align: center;
+        }
+        #memory .grid-4x4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        #memory .cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            background: #e0e5e8;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        #memory .cell.active {
+            background: #4ecdc4;
+        }
+        #memory .cell:hover:not(.active) {
+            background: #c9d1d4;
+        }
+
+        /* 11. 抽字游戏 - 浅紫 */
+        #char .section { background: #f3e5f5; }
+        #char .fold-title { color: #9c27b0; }
+        #char .fold-btn { background: #9c27b0; }
+        #char .btn { background: #9c27b0; color:white; }
+        #char .btn:hover { background: #8e24aa; }
+        #char .btn.active { background: #7b1fa2; }
+        #char .btn.secondary { background: #6c757d; }
+        #char .btn.secondary:hover { background: #5a6268; }
+        #char .control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        #char .char-display {
+            background: #fff;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        #char .char-pinyin {
+            font-size: 28px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        #char .char-main {
+            font-size: 140px;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.2;
+            word-break: keep-all;
+        }
+        #char .char-strokes {
+            font-size: 18px;
+            color: #999;
+            margin-top: 10px;
+        }
+        #char .char-history {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+        }
+        #char .history-title {
+            font-weight: bold;
+            color: #9c27b0;
+            margin-bottom: 10px;
+        }
+        #char .history-list {
+            line-height: 2;
+            font-size: 20px;
+            color: #555;
+            word-break: break-all;
+        }
+        #char .history-item {
+            display: inline-block;
+            margin: 0 10px 5px 0;
+        }
+        #char .history-item span {
+            font-size: 14px;
+            color: #999;
+            margin-left: 4px;
+        }
     </style>
 </head>
 <body>
 <div class="container">
-    <h1> 娱乐集合</h1>
+    <h1>娱乐集合</h1>
 
     <div class="nav">
         <button class="nav-btn active" onclick="switchGame('draw')">🎨 你画我猜</button>
@@ -399,6 +560,8 @@
         <button class="nav-btn" onclick="switchGame('wolf')">🐺 狼人杀</button>
         <button class="nav-btn" onclick="switchGame('match')">🍒 消消乐</button>
         <button class="nav-btn" onclick="switchGame('poison')">🔮 女巫的毒药</button>
+        <button class="nav-btn" onclick="switchGame('memory')">🧠 序列记忆</button>
+        <button class="nav-btn" onclick="switchGame('char')">📝 抽字游戏</button>
     </div>
 
     <!-- 1. 你画我猜 -->
@@ -417,6 +580,7 @@
         </div>
         <div class="section center-btn">
             <button class="btn" onclick="getDraw()">🎲 随机出题</button>
+            <button class="btn" onclick="resetDraw()">🔄 重置词库</button>
         </div>
         <div class="box">
             <div id="drawWord" class="word-display">点击按钮出题</div>
@@ -451,6 +615,7 @@
         </div>
         <div class="section center-btn">
             <button class="btn" onclick="getTeam()">🎲 随机出题</button>
+            <button class="btn" onclick="resetTeam()">🔄 重置词库</button>
         </div>
         <div class="box">
             <div id="teamWord" class="word-display">点击按钮出题</div>
@@ -461,7 +626,7 @@
                 <button class="fold-btn">展开</button>
             </div>
             <div id="team-allWords" class="fold-content all-words">
-                最喜欢的颜色、最喜欢的水果、最喜欢的动物、最喜欢的动画片、周末最爱做的事、最喜欢的零食、最喜欢的玩具、最喜欢的季节、想要的超能力、最喜欢的课程、每天最好的起床时间、保护牙齿的方法、夏天解暑的好方法、让身体强壮的运动、饭前要做的事、有益眼睛的活动、健康的小零食、每天要晒的太阳、让心情变好的运动、多喝水的好处、绿色植物的好处、饭后不能做的事、保持干净的方法、户外最喜欢的运动、帮助消化的好习惯
+                最喜欢的颜色、最喜欢的水果、最喜欢的动物、最喜欢的动画片、周末最爱做的事、最喜欢的零食、最喜欢的玩具、最喜欢的季节、想要的超能力、最喜欢的课程、每天最好的起床时间、保护牙齿的方法、夏天解暑的好方法、让身体强壮的运动、饭前要做的事、有益眼睛的活动、健康的小零食、每天要晒的太阳、让心情变好的运动、多喝水的好处、绿色植物的好处、饭后不能做的事、保持干净的方法、户外最喜欢的运动、帮助消化的好习惯、最喜欢的早餐、最想养的小动物、每天最精神的时间段、最爱的课外书类型、最喜欢的家庭劳动、节约粮食的好做法、垃圾分类的小窍门、安全过马路的方法、常用的礼貌用语、最想收藏的东西、最喜欢的校园活动、最想去的一座城市、最爱的家乡小吃、每天最期待的一件事、爱护公物的好行为、最常用的交通工具、最喜欢的集体游戏、最想学会的一项家务、最珍惜的一段时光、最想对朋友说的一句话
             </div>
         </div>
     </div>
@@ -599,14 +764,31 @@
                 <button class="fold-btn">展开</button>
             </div>
             <div id="spy-rule" class="fold-content">
-                <p>1. <span class="red-text">开局所有人闭眼或转身，不能偷看平民词和卧底词</span>。</p>
-                <p>2. <span class="red-text">随机分配词语：多数人拿到平民词，少数人（1-2人）拿到卧底词</span>。</p>
-                <p>3. <span class="red-text">依次查看身份，看完立刻转身闭眼</span>。</p>
-                <p>4. 每人轮流描述自己的词，<span class="red-text">不能直接说出词语</span>。</p>
-                <p>5. 一轮描述后投票，<span class="red-text">票数最多者出局</span>。</p>
-                <p>6. 卧底隐藏到最后获胜，平民淘汰所有卧底获胜。</p>
+                <p>1. <span class="red-text">开局所有人闭眼或转身，严禁偷看平民词和卧底词</span>。</p>
+                <p>2. <span class="red-text">随机分配词语：多数人为平民词，少数人为卧底词</span>。<br>人数对应：3-5人=1卧底，6人=2卧底，7-8人=3卧底，9-10人=4卧底</p>
+                <p>3. <span class="red-text">先随机抽词预览，选到喜欢的词组后，再点下一位玩家开始发身份</span>。</p>
+                <p>4. 每人轮流描述自己的词语，<span class="red-text">不能直接说出词语，也不能描述得过于明显</span>。</p>
+                <p>5. 每轮描述结束后集体投票，<span class="red-text">得票最多的玩家出局</span>；平票则重新发言投票。</p>
+                <p>6. 卧底存活到最后则卧底获胜，平民淘汰全部卧底则平民获胜。</p>
             </div>
         </div>
+
+        <div class="section">
+            <div class="fold-title" onclick="toggleFold('spy-allWords')">
+                <h3>📜 全部词库总览</h3>
+                <button class="fold-btn">展开</button>
+            </div>
+            <div id="spy-allWords" class="fold-content all-words">
+                <p><strong>日常用品：</strong>手机-电话、牙刷-牙膏、毛巾-浴巾、杯子-水瓶、钥匙-锁、雨伞-雨衣、眼镜-墨镜、手表-闹钟</p>
+                <p><strong>水果食物：</strong>西瓜-冬瓜、苹果-梨、汉堡-三明治、奶茶-咖啡、蛋糕-面包、面条-米线、可乐-雪碧、薯片-锅巴</p>
+                <p><strong>动物植物：</strong>猫-老虎、狗-狼、玫瑰-月季、白菜-生菜、蝴蝶-飞蛾、鲸鱼-鲨鱼、熊猫-考拉、松树-柏树</p>
+                <p><strong>学习用品：</strong>铅笔-钢笔、课本-练习册、书包-手提袋、橡皮-修正带、尺子-圆规、笔记本-草稿纸、彩笔-蜡笔、胶水-胶带</p>
+                <p><strong>运动项目：</strong>篮球-足球、跑步-散步、游泳-潜水、跳绳-踢毽子、羽毛球-网球、乒乓球-台球、瑜伽-普拉提、滑雪-滑冰</p>
+                <p><strong>职业身份：</strong>老师-教练、医生-护士、警察-保安、厨师-服务员、司机-快递员、程序员-设计师、画家-摄影师、歌手-演员</p>
+                <p><strong>影视动漫：</strong>孙悟空-哪吒、奥特曼-假面骑士、喜羊羊-熊大、哆啦A梦-皮卡丘、蜘蛛侠-蝙蝠侠、米老鼠-唐老鸭、小猪佩奇-汪汪队、葫芦娃-黑猫警长</p>
+            </div>
+        </div>
+
         <div class="section">
             <div class="row">
                 <label>玩家人数：</label>
@@ -639,7 +821,8 @@
         </div>
         <div class="section">
             <button class="btn" onclick="nextSpy()">👉 下一位玩家</button>
-            <button class="btn" onclick="toggleSpy()">📋 查看本局身份</button>
+            <button class="btn" onclick="hideSpy()">🙈 隐藏身份</button>
+            <button class="btn" onclick="toggleSpy()">📋 查看本局全部身份</button>
             <div class="box result-area" id="spyResult" style="display:none;">
                 <div id="spyResultList"></div>
             </div>
@@ -674,9 +857,12 @@
             </div>
             <div id="wolf-order" class="fold-content">
                 <p>1. 发身份：全部闭眼，依次查看身份并闭眼。</p>
-                <p>2. 夜晚阶段：<span class="red-text">狼人睁眼杀人 → 预言睁眼查验 → 女巫睁眼用药</span>。</p>
-                <p>3. 白天阶段：公布死讯 → 轮流发言 → 投票放逐一人。</p>
-                <p>4. 循环：重复夜晚+白天，直到一方获胜。</p>
+                <p>2. 夜晚阶段：<span class="red-text">狼人睁眼杀人（可自刀） → 预言睁眼查验 → 女巫睁眼用药（看得见谁死了）</span>。</p>
+                <p>3. 白天阶段：公布死讯 → 轮流发言 → 投票放逐一人 → 遗言（可以没有遗言，也可以弃票）。</p>
+                <p>4. 女巫有 1 瓶解药、1 瓶毒药。用过就没了。每晚最多用一瓶：不能同一晚既救又毒。当解药在身上的时候，才能查看当晚谁死亡。</p>
+                <p>5. 狼人可自爆：终止白天，直接入夜。</p>
+                <p>6. 循环：重复夜晚+白天，直到一方获胜。</p>
+                <p>屠边局：神全死或者人全死就是狼人赢。狼人全死就是好人赢。神和人都是好人。</p>
             </div>
         </div>
         <div class="section">
@@ -699,7 +885,8 @@
         </div>
         <div class="section">
             <button class="btn" onclick="nextWolf()">👉 下一位玩家</button>
-            <button class="btn" onclick="toggleWolf()">📋 查看全部身份</button>
+            <button class="btn" onclick="hideWolf()">🙈 隐藏身份</button>
+            <button class="btn" onclick="toggleWolf()">📋 查看本局全部身份</button>
             <div class="box result-area" id="wolfResult" style="display:none;">
                 <div id="wolfResultList"></div>
             </div>
@@ -711,16 +898,24 @@
         <h2 style="text-align:center;margin-bottom:15px;color:#4a90e2">🍒 消消乐</h2>
 
         <div class="rule-box">
-            <div class="fold-title" onclick="toggleRule()">
+            <div class="fold-title" onclick="toggleFold('ruleContent')">
                 <h3>📋 游戏规则</h3>
                 <button class="fold-btn">展开</button>
             </div>
-            <div class="rule-content" id="ruleContent">
+            <div class="fold-content" id="ruleContent">
                 <p>1. 共24张牌（12对图案），2-5个玩家轮流游戏。</p>
                 <p>2. 初始牌面全部反面，当前玩家每次翻开2张牌。</p>
                 <p>3. 两张图案相同：配对成功，牌消失，玩家+1分，<strong>可继续翻牌</strong>。</p>
                 <p>4. 两张图案不同：配对失败，牌翻面，<strong>换下一玩家</strong>。</p>
                 <p>5. 所有牌配对完毕，<strong>分数最高者获胜</strong>。</p>
+                <div class="theme-list">
+                    <p><strong>🎨 主题图案一览（点击「切换主题」轮换）：</strong></p>
+                    <p>• 简单文字：一、二、三、四、五、六、七、八、九、十、甲、乙</p>
+                    <p>• 水果图案：🍎、🍐、🍊、🍋、🍌、🍉、🍇、🍓、🫐、🍈、🍒、🍑</p>
+                    <p>• 颜色色块：红色、橙色、黄色、绿色、蓝色、紫色、粉色、白色</p>
+                    <p>• 可爱图案：🐱、🐶、🐰、🐼、🐻、🐥、🌸、🍭、🍬、🧁、🎀、💖</p>
+                    <p>• 数字图案：1、2、3、4、5、6、7、8、9、10、11、12</p>
+                </div>
             </div>
         </div>
 
@@ -732,14 +927,16 @@
             <button class="btn" onclick="setPlayerCount()">✅ 确定人数</button>
         </div>
 
+        <div class="theme-tip" id="themeTip">当前主题：水果图案</div>
+
         <div class="score-board" id="scoreBoard"></div>
 
         <div class="grid" id="cardGrid"></div>
 
-        <div class="btn-area">
+        <div class="btn-area center-btn">
             <button class="btn" onclick="shuffleCards()">🔀 洗牌</button>
-            <button class="btn" onclick="changeSkin()">🎨 更换图案</button>
-            <button class="btn" onclick="initGame()">🔄 重新开始</button>
+            <button class="btn" onclick="changeSkin()">🎨 切换主题</button>
+            <button class="btn" onclick="initMatchGame()">🔄 重新开始</button>
         </div>
     </div>
 
@@ -748,7 +945,7 @@
         <h2 style="text-align:center;margin-bottom:15px;color:#e0b0ff">女巫的毒药</h2>
 
         <div class="section">
-            <div class="fold-title" onclick="toggleRulePoison()">
+            <div class="fold-title" onclick="toggleFold('ruleContentPoison')">
                 <span>📜 游戏说明</span>
                 <button class="fold-btn">展开</button>
             </div>
@@ -773,29 +970,124 @@
         </div>
     </div>
 
+    <!-- 10. 序列记忆 -->
+    <div id="memory" class="game-page">
+        <h2 style="text-align:center;margin-bottom:15px;color:#4ecdc4">🧠 序列记忆</h2>
+        <div class="section">
+            <div class="fold-title" onclick="toggleFold('memory-rule')">
+                <h3>📋 游戏规则</h3>
+                <button class="fold-btn">展开</button>
+            </div>
+            <div id="memory-rule" class="fold-content">
+                <div class="rule-box">
+                    <p>规则：记住同时亮起的方格位置，点击所有亮过的方格即可通关。成功一次得1分。</p>
+                    <p>普通难度：从1格开始递增，10格封顶；困难难度：初始10格，连胜3次加1格，13格封顶。</p>
+                    <p>三条命模式：点错扣1条命，命用完游戏结束；默认模式点错一次直接结束。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="control-bar">
+                <button class="btn active" onclick="switchMemoryDifficulty('normal')" id="btn-memory-normal">普通难度</button>
+                <button class="btn secondary" onclick="switchMemoryDifficulty('hard')" id="btn-memory-hard">困难难度</button>
+                <button class="btn secondary" onclick="toggleMemoryThreeLives()" id="btn-memory-lives">三条命模式</button>
+            </div>
+
+            <div class="control-bar">
+                <span class="status-text">积分：<span id="memory-score">0</span></span>
+                <span class="status-text">生命：<span id="memory-lives">❤️</span></span>
+                <span class="status-text">当前长度：<span id="memory-level">1</span></span>
+            </div>
+
+            <div class="control-bar">
+                <button class="btn" onclick="startMemoryGame()">开始游戏</button>
+                <button class="btn secondary" onclick="resetMemoryGame()">重置</button>
+            </div>
+
+            <div class="grid-4x4" id="memory-grid"></div>
+        </div>
+    </div>
+
+    <!-- 11. 抽字游戏 -->
+    <div id="char" class="game-page">
+        <h2 style="text-align:center;margin-bottom:15px;color:#9c27b0">📝 抽字游戏</h2>
+        <div class="section">
+            <div class="fold-title" onclick="toggleFold('char-rule')">
+                <h3>📋 游戏说明</h3>
+                <button class="fold-btn">展开</button>
+            </div>
+            <div id="char-rule" class="fold-content">
+                <p>1. 选择笔画分类（少/中/多），点击即可随机抽取对应汉字。</p>
+                <p>2. 基础字库共52个叠字生僻字，开启「增加常用字」后扩充至100字。</p>
+                <p>3. 少笔画：12画及以下；中等笔画：13-20画；多笔画：21画及以上。</p>
+                <p>4. 下方历史区会记录所有抽取过的汉字，方便回顾。</p>
+            </div>
+
+            <div class="control-bar">
+                <button class="btn" onclick="switchCharCategory('short')" id="btn-char-short">少笔画</button>
+                <button class="btn" onclick="switchCharCategory('medium')" id="btn-char-medium">中等笔画</button>
+                <button class="btn" onclick="switchCharCategory('long')" id="btn-char-long">多笔画</button>
+            </div>
+
+            <div class="control-bar">
+                <button class="btn secondary" onclick="toggleCharCommon()" id="btn-char-common">增加常用字</button>
+                <button class="btn secondary" onclick="resetCharGame()">重置</button>
+            </div>
+
+            <div class="char-display">
+                <div id="char-pinyin" class="char-pinyin">请选择笔画分类开始抽字</div>
+                <div id="char-main" class="char-main">?</div>
+                <div id="char-strokes" class="char-strokes"></div>
+            </div>
+
+            <div class="char-history">
+                <div class="history-title">📜 抽取历史</div>
+                <div id="char-history-list" class="history-list">暂无记录</div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
-// 全局切换背景：点女巫→黑紫，其他→白色
+// ========== 核心工具：洗牌算法 ==========
+function shuffleArr(arr) {
+    const newArr = [...arr];
+    for (let i = newArr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+    }
+    return newArr;
+}
+const gameUsedWords = { draw: [], team: [], spy: [] };
+function getUniqueWord(wordList, key) {
+    let remainWords = wordList.filter(item => !gameUsedWords[key].includes(item));
+    if (remainWords.length === 0) {
+        gameUsedWords[key] = [];
+        remainWords = [...wordList];
+    }
+    const shuffled = shuffleArr(remainWords);
+    const target = shuffled[0];
+    gameUsedWords[key].push(target);
+    return target;
+}
+function getEqualRandom(wordList) {
+    const shuffled = shuffleArr(wordList);
+    return shuffled[0];
+}
+// ========== 全局切换游戏 ==========
 function switchGame(id) {
     document.querySelectorAll('.game-page').forEach(p=>p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
     event.target.classList.add('active');
-
-    // 核心：切换body背景类
-    if (id === 'poison') {
-        document.body.classList.add('poison-bg');
-    } else {
-        document.body.classList.remove('poison-bg');
-    }
+    document.body.classList.toggle('poison-bg', id === 'poison');
 }
-
-// 全局折叠
+// ========== 全局折叠功能 ==========
 function toggleFold(id) {
     const content = document.getElementById(id);
-    const btn = content.closest('.section')?.querySelector(`.fold-title[onclick*="${id}"] .fold-btn`) || 
-                content.previousElementSibling?.querySelector('.fold-btn');
+    const btn = content.previousElementSibling.querySelector('.fold-btn');
     if (content.style.display === 'block') {
         content.style.display = 'none';
         btn.textContent = '展开';
@@ -804,23 +1096,31 @@ function toggleFold(id) {
         btn.textContent = '收起';
     }
 }
-
-// 1. 你画我猜
-const drawWords = ["苹果","香蕉","西瓜","葡萄","草莓","芒果","橙子","老虎","大象","兔子","小鸟","蝴蝶","熊猫","猴子","书包","铅笔","橡皮","尺子","课本","文具盒","钢笔","篮球","足球","羽毛球","跳绳","游泳","跑步","乒乓球","房子","汽车","飞机","火车","自行车","轮船","地铁","医生","老师","警察","厨师","工人","司机","护士","雨伞","牙刷","手机","电脑","电视","冰箱","空调","蛋糕","面包","汉堡","奶茶","果汁","薯条","披萨"];
+// ========== 1. 你画我猜 ==========
+const drawWordList = [
+    "小猫","小狗","大象","长颈鹿","猴子","兔子","熊猫","老虎","狮子","企鹅","海豚","金鱼","蜗牛","蝴蝶","蜜蜂",
+    "苹果","香蕉","西瓜","冰淇淋","汉堡","蛋糕","面条","米饭","牛奶","糖果","披萨","薯条","巧克力","鸡蛋","胡萝卜",
+    "电视","手机","电脑","书包","铅笔","牙刷","雨伞","眼镜","鞋子","衣服","杯子","手表","台灯","冰箱","电话",
+    "跑步","游泳","跳舞","唱歌","吃饭","睡觉","刷牙","看书","看电视","放风筝","踢足球","打篮球","骑自行车","洗澡","打喷嚏"
+];
 function getDraw() {
-    const idx = Math.floor(Math.random() * drawWords.length);
-    document.getElementById('drawWord').innerText = drawWords[idx];
+    document.getElementById('drawWord').innerText = getUniqueWord(drawWordList, 'draw');
 }
-
-// 2. 默契大挑战
+function resetDraw() {
+    gameUsedWords.draw = [];
+    document.getElementById('drawWord').innerText = '词库已重置，点击重新出题';
+}
+// ========== 2. 默契大挑战 ==========
 function getTeam() {
     const allText = document.getElementById('team-allWords').innerText.trim();
-    const arr = allText.split('、').map(s=>s.trim()).filter(s=>s);
-    const idx = Math.floor(Math.random() * arr.length);
-    document.getElementById('teamWord').innerText = arr[idx];
+    const teamWordList = allText.split('、').map(s=>s.trim()).filter(s=>s);
+    document.getElementById('teamWord').innerText = getUniqueWord(teamWordList, 'team');
 }
-
-// 3. 萝卜蹲
+function resetTeam() {
+    gameUsedWords.team = [];
+    document.getElementById('teamWord').innerText = '词库已重置，点击重新出题';
+}
+// ========== 3. 萝卜蹲 ==========
 const radishCategories = [
     "红萝卜、黄萝卜、蓝萝卜、绿萝卜、紫萝卜、粉萝卜、白萝卜、青萝卜、橙萝卜",
     "小猫、小狗、小兔、小熊、小猴、小鸟、小鱼、小羊、小象、小松鼠",
@@ -829,512 +1129,932 @@ const radishCategories = [
     "糖果、饼干、果冻、酸奶、棒棒糖、蛋糕、布丁、面包"
 ];
 function getRadish() {
-    const idx = Math.floor(Math.random() * radishCategories.length);
-    document.getElementById('radishWord').innerText = radishCategories[idx];
+    document.getElementById('radishWord').innerText = getEqualRandom(radishCategories);
 }
-
-// 4. 反向指令
+// ========== 4. 反向指令 ==========
 const reverseWords = ["向前走--向后退","向后退--向前走","左转--右转","右转--左转","举左手--举右手","举右手--举左手","抬左脚--抬右脚","抬右脚--抬左脚","睁眼--闭眼","闭眼--睁眼","点头--摇头","摇头--点头","蹲下--跳起","跳起--蹲下","向前跳--向后跳","向后跳--向前跳","拍手--背手","背手--拍手","弯腰--站直","站直--弯腰","抬头--低头","低头--抬头","微笑--严肃","严肃--微笑","伸懒腰--缩身体","缩身体--伸懒腰","哈哈大笑--装哭","装哭--哈哈大笑"];
 function getReverse() {
-    const idx = Math.floor(Math.random() * reverseWords.length);
-    document.getElementById('reverseWord').innerText = reverseWords[idx];
+    document.getElementById('reverseWord').innerText = getEqualRandom(reverseWords);
+}
+// ========== 5. 脑筋急转弯（100条） ==========
+const brainQAs = [
+    { q: "什么门永远关不上？", a: "球门" },
+    { q: "什么水永远用不完？", a: "泪水" },
+    { q: "什么瓜不能吃？", a: "傻瓜" },
+    { q: "什么牛不会吃草？", a: "蜗牛" },
+    { q: "什么东西越洗越脏？", a: "水" },
+    { q: "什么路最窄？", a: "冤家路窄" },
+    { q: "什么酒不能喝？", a: "碘酒" },
+    { q: "什么车寸步难行？", a: "风车" },
+    { q: "什么书书店买不到？", a: "秘书" },
+    { q: "什么球不能踢？", a: "地球" },
+    { q: "什么花不能摘？", a: "火花" },
+    { q: "什么马不会跑？", a: "木马" },
+    { q: "什么床不能睡觉？", a: "牙床" },
+    { q: "什么河没有水？", a: "银河" },
+    { q: "什么鱼不会游泳？", a: "木鱼" },
+    { q: "什么笔不能写字？", a: "电笔" },
+    { q: "什么光不会发亮？", a: "时光" },
+    { q: "什么鸟不会飞？", a: "鸵鸟" },
+    { q: "什么帽不能戴？", a: "螺丝帽" },
+    { q: "什么布剪不断？", a: "瀑布" },
+    { q: "什么饼不能吃？", a: "铁饼" },
+    { q: "什么线不能缝衣服？", a: "光线" },
+    { q: "什么针不能缝衣服？", a: "避雷针" },
+    { q: "什么船不在水里开？", a: "宇宙飞船" },
+    { q: "什么杯不能装水？", a: "奖杯" },
+    { q: "什么花一年四季都开？", a: "塑料花" },
+    { q: "什么动物最爱贴在墙上？", a: "海豹（海报）" },
+    { q: "什么动物最容易摔倒？", a: "狐狸，因为狡猾（脚滑）" },
+    { q: "什么动物最没有方向感？", a: "麋鹿（迷路）" },
+    { q: "为什么熊猫永远拍不出彩色照片？", a: "因为它全身只有黑白两色" },
+    { q: "什么东西天气越热，它爬得越高？", a: "温度计" },
+    { q: "什么东西越擦越小？", a: "橡皮擦" },
+    { q: "什么东西越吹越大？", a: "气球" },
+    { q: "什么东西有头没有脚？", a: "砖头" },
+    { q: "什么东西有脚不会走路？", a: "桌子" },
+    { q: "什么东西有嘴不会说话？", a: "茶壶" },
+    { q: "什么东西有手不会干活？", a: "稻草人" },
+    { q: "什么东西没脚走天下？", a: "风" },
+    { q: "什么东西没嘴能发声？", a: "喇叭" },
+    { q: "什么东西装满了房间却能自由穿梭？", a: "光" },
+    { q: "什么东西打碎了会自动和好？", a: "水面" },
+    { q: "什么东西放在角落就能走遍世界？", a: "邮票" },
+    { q: "什么东西掉进水里不会湿？", a: "影子" },
+    { q: "什么东西越旧越值钱？", a: "古董" },
+    { q: "什么东西人人都有，却不能借给别人？", a: "名字" },
+    { q: "什么东西只能加不能减？", a: "年龄" },
+    { q: "什么东西越分享越多？", a: "快乐" },
+    { q: "什么东西大家都不想得？", a: "病" },
+    { q: "什么球离我们最近？", a: "眼球" },
+    { q: "什么海不产鱼？", a: "辞海" },
+    { q: "什么水不能喝？", a: "薪水" },
+    { q: "什么果不能吃？", a: "后果" },
+    { q: "什么报只印一份？", a: "电报" },
+    { q: "什么票不能坐车？", a: "邮票" },
+    { q: "什么桥车不能过？", a: "鹊桥" },
+    { q: "什么房不能住人？", a: "蜂房" },
+    { q: "什么虎不吃人？", a: "壁虎" },
+    { q: "什么狼不吃羊？", a: "黄鼠狼" },
+    { q: "什么鸡没有毛？", a: "田鸡" },
+    { q: "什么猫不吃鱼？", a: "熊猫" },
+    { q: "什么狗不咬人？", a: "热狗" },
+    { q: "什么鼠不怕猫？", a: "袋鼠" },
+    { q: "什么蛋不能吃？", a: "脸蛋" },
+    { q: "什么面不能吃？", a: "脸面" },
+    { q: "什么掌不能拍？", a: "仙人掌" },
+    { q: "什么花没有香味？", a: "眼花" },
+    { q: "什么窗不能打开？", a: "天窗" },
+    { q: "什么表不能计时？", a: "电表" },
+    { q: "什么刀不能砍东西？", a: "冰刀" },
+    { q: "什么井里没有水？", a: "陷阱" },
+    { q: "什么池里没有水？", a: "电池" },
+    { q: "什么桶永远装不满？", a: "马桶" },
+    { q: "什么锅不能煮饭？", a: "黑锅" },
+    { q: "什么碗打不烂？", a: "铁饭碗" },
+    { q: "什么话世界通用？", a: "电话" },
+    { q: "什么丝不能织衣服？", a: "粉丝" },
+    { q: "什么纸买不起？", a: "圣旨（纸）" },
+    { q: "什么浆不能喝？", a: "泥浆" },
+    { q: "什么泥不能捏东西？", a: "水泥" },
+    { q: "什么玉不能戴？", a: "玉米" },
+    { q: "什么米不能吃？", a: "纳米" },
+    { q: "什么桃不能吃？", a: "核桃" },
+    { q: "什么豆不是豆？", a: "土豆" },
+    { q: "什么葱不是葱？", a: "洋葱" },
+    { q: "什么菜不是菜？", a: "云彩" },
+    { q: "什么花不是花？", a: "烟花" },
+    { q: "什么鱼不是鱼？", a: "章鱼" },
+    { q: "做什么事一定要从头来？", a: "理发" },
+    { q: "什么人最喜欢下雨？", a: "卖伞的人" },
+    { q: "什么人冬天不怕冷？", a: "雪人" },
+    { q: "什么人永远不会生病？", a: "机器人" },
+    { q: "什么东西能让我们看清世界？", a: "眼睛" },
+    { q: "什么东西越晒越湿？", a: "汗水" },
+    { q: "什么动物天天熬夜？", a: "熊猫，因为它有黑眼圈" },
+    { q: "什么东西越站越小？", a: "蜡烛" },
+    { q: "什么树永远不会枯死？", a: "假树" },
+    { q: "什么球不能拍？", a: "地球" },
+    { q: "什么字全世界通用？", a: "阿拉伯数字" },
+    { q: "什么东西越用越好用？", a: "脑子" }
+];
+let brainUsedIds = [];      // 已出过的题（去重，避免重复出题）
+let brainHistoryIds = [];   // 已看过答案的题（右侧历史记录）
+let brainCurrentId = -1;    // 当前展示的题目下标
+
+function renderBrainAll() {
+    const container = document.getElementById('brain-all');
+    let html = '';
+    brainQAs.forEach((item, idx) => {
+        html += `<p><strong>${idx+1}. ${item.q}</strong><br>答案：${item.a}</p>`;
+    });
+    container.innerHTML = html;
 }
 
-// 5. 脑筋急转弯
-const brainQna = [
-    {q:"什么东西明明是你的，别人却用得比你多？",a:"名字"},
-    {q:"什么门永远关不上？",a:"球门"},
-    {q:"什么东西越洗越脏？",a:"水"},
-    {q:"天气越热，爬得越高？",a:"温度计"},
-    {q:"打死它，流自己的血？",a:"蚊子"},
-    {q:"闭上眼睛才能看到？",a:"梦"},
-    {q:"打破才能用？",a:"蛋"},
-    {q:"最容易滑倒的动物？",a:"狐狸（狡猾）"},
-    {q:"什么车没有轮子？",a:"风车"},
-    {q:"什么布剪不断？",a:"瀑布"},
-    {q:"什么动物最爱贴在墙上？",a:"海豹（海报）"},
-    {q:"什么书里毛病最多？",a:"医书"},
-    {q:"什么球离人最近？",a:"眼球"},
-    {q:"什么东西有嘴不说话？",a:"茶壶"},
-    {q:"什么东西越吃越大？",a:"胃口"},
-    {q:"什么人永远打不倒？",a:"稻草人"},
-    {q:"什么水永远用不完？",a:"泪水"},
-    {q:"什么东西能吃不能碰？",a:"亏"},
-    {q:"什么鸟不会飞？",a:"鸵鸟"},
-    {q:"什么路最窄？",a:"冤家路窄"},
-    {q:"什么字永远写不好？",a:"坏字"},
-    {q:"什么动物天天熬夜？",a:"熊猫"},
-    {q:"什么东西越冷越爱出来？",a:"鼻涕"},
-    {q:"什么船从来不下水？",a:"宇宙飞船"},
-    {q:"什么灯不会亮？",a:"熄灯"},
-    {q:"什么牛不吃草？",a:"蜗牛"},
-    {q:"什么瓜不能吃？",a:"傻瓜"},
-    {q:"什么东西白天看不见，晚上才出现？",a:"星星"},
-    {q:"什么东西越旧越好？",a:"老朋友"},
-    {q:"什么动物最有礼貌？",a:"斑马（斑马线）"},
-    {q:"为什么大雁秋天要往南飞？",a:"因为走过去太远了"},
-    {q:"为什么数学书总是很忧郁？",a:"因为它有太多的问题"},
-    {q:"什么东西大家都不想得到？",a:"生病"},
-    {q:"什么东西越长越矮？",a:"蜡烛"},
-    {q:"为什么小明能用一只手就让车停下来？",a:"因为他在拦出租车"},
-    {q:"什么东西没有脚却能走遍天下？",a:"邮票"},
-    {q:"为什么鸡蛋不能敲石头？",a:"因为会碎"},
-    {q:"什么东西越晒越湿？",a:"汗水"},
-    {q:"为什么小明在雨中头发没湿？",a:"因为他戴着帽子"},
-    {q:"什么东西看不见摸不着却很重要？",a:"空气"},
-    {q:"为什么老师从不点名小明？",a:"因为小明不在"},
-    {q:"什么东西只能用左手拿，右手拿不到？",a:"右手肘"},
-    {q:"为什么小狗一看到主人就摇尾巴？",a:"因为尾巴不会点头"},
-    {q:"什么东西越擦越小？",a:"橡皮擦"},
-    {q:"为什么冬天大家都喜欢晒太阳？",a:"因为暖和"},
-    {q:"什么动物晚上眼睛最亮？",a:"猫头鹰"},
-    {q:"为什么小明把闹钟关掉却迟到了？",a:"因为睡过头了"},
-    {q:"什么东西越冷越硬？",a:"冰块"},
-    {q:"为什么小鸟站在电线上不会触电？",a:"因为它只踩一根线"},
-    {q:"哈哈大笑的反义词动作是什么？",a:"装哭"}
-];
-let brainUsed = [];
-let brainCurrent = "";
-function renderBrainAll() {
-    const c = document.getElementById('brain-all');
-    c.innerHTML = brainQna.map((x,i)=>`<p>${i+1}. ${x.q} —— ${x.a}</p>`).join('');
-}
 function renderBrainList() {
-    const list = document.getElementById('brainList');
-    if (brainUsed.length === 0) list.textContent = "暂无记录";
-    else list.innerHTML = brainUsed.map(i=>`${i+1}. ${brainQna[i].q}`).join('<br>');
+    const listEl = document.getElementById('brainList');
+    if (brainHistoryIds.length === 0) {
+        listEl.innerText = '暂无记录';
+        return;
+    }
+    listEl.innerText = brainHistoryIds.map(id => `${brainQAs[id].q} → ${brainQAs[id].a}`).join('\n');
 }
+
 function getBrain() {
-    if (brainUsed.length >= brainQna.length) return alert("所有题目都玩完啦！点击重置题库");
-    let idx;
-    do { idx = Math.floor(Math.random() * brainQna.length); } while (brainUsed.includes(idx));
-    brainUsed.push(idx);
-    const x = brainQna[idx];
-    document.getElementById('brainQ').innerText = x.q;
-    brainCurrent = x.a;
+    if (brainUsedIds.length >= brainQAs.length) {
+        document.getElementById('brainQ').innerText = "题库已用完，请重置！";
+        return;
+    }
+    let remainIds = [];
+    for(let i=0; i<brainQAs.length; i++){
+        if(!brainUsedIds.includes(i)) remainIds.push(i);
+    }
+    const randomIdx = shuffleArr(remainIds)[0];
+    brainUsedIds.push(randomIdx);
+    brainCurrentId = randomIdx;
+    document.getElementById('brainQ').innerText = brainQAs[randomIdx].q;
     document.getElementById('brainA').style.display = 'none';
-    renderBrainList();
+    // 历史记录不在此处生成，等点「显示答案」后再记入
 }
+
 function showBrain() {
-    if (brainCurrent) {
-        document.getElementById('brainA').innerText = brainCurrent;
-        document.getElementById('brainA').style.display = 'flex';
+    if (brainCurrentId < 0) return;
+    const qa = brainQAs[brainCurrentId];
+    if (!qa) return;
+    document.getElementById('brainA').innerText = qa.a;
+    document.getElementById('brainA').style.display = 'block';
+    // 看过答案后才写入历史（重复点击不重复记录）
+    if (!brainHistoryIds.includes(brainCurrentId)) {
+        brainHistoryIds.push(brainCurrentId);
+        renderBrainList();
     }
 }
+
 function resetBrain() {
-    brainUsed = [];
-    brainCurrent = "";
-    document.getElementById('brainQ').innerText = "点击按钮出题";
+    brainUsedIds = [];
+    brainHistoryIds = [];
+    brainCurrentId = -1;
+    document.getElementById('brainQ').innerText = '点击按钮出题';
+    document.getElementById('brainA').innerText = '';
     document.getElementById('brainA').style.display = 'none';
     renderBrainList();
 }
-renderBrainAll();
-
-// 6. 谁是卧底
-const spyLibs = [
-    [["手机","电话"],["电脑","平板"],["牙刷","牙膏"],["雨伞","雨衣"],["书包","背包"]],
-    [["苹果","梨"],["西瓜","冬瓜"],["汉堡","三明治"],["蛋糕","面包"],["奶茶","果汁"]],
-    [["老虎","猫"],["大象","河马"],["玫瑰","月季"],["大树","小草"],["蝴蝶","蜜蜂"]],
-    [["铅笔","钢笔"],["橡皮","修正带"],["课本","练习册"],["尺子","圆规"]],
-    [["篮球","排球"],["跑步","竞走"],["游泳","潜水"],["跳绳","踢毽子"]],
-    [["老师","辅导员"],["医生","护士"],["警察","保安"],["厨师","烘焙师"]],
-    [["奥特曼","铠甲勇士"],["佩奇","乔治"],["白雪公主","灰姑娘"]]
+// ========== 6. 谁是卧底 ==========
+let spyPlayerCount = 6;
+let spyRoles = [];
+let currentSpyPlayer = 0;
+let currentPreviewPair = null;
+const spyLibsAll = [
+    [["手机","电话"],["牙刷","牙膏"],["毛巾","浴巾"],["杯子","水瓶"],["钥匙","锁"],["雨伞","雨衣"],["眼镜","墨镜"],["手表","闹钟"]],
+    [["西瓜","冬瓜"],["苹果","梨"],["汉堡","三明治"],["奶茶","咖啡"],["蛋糕","面包"],["面条","米线"],["可乐","雪碧"],["薯片","锅巴"]],
+    [["猫","老虎"],["狗","狼"],["玫瑰","月季"],["白菜","生菜"],["蝴蝶","飞蛾"],["鲸鱼","鲨鱼"],["熊猫","考拉"],["松树","柏树"]],
+    [["铅笔","钢笔"],["课本","练习册"],["书包","手提袋"],["橡皮","修正带"],["尺子","圆规"],["笔记本","草稿纸"],["彩笔","蜡笔"],["胶水","胶带"]],
+    [["篮球","足球"],["跑步","散步"],["游泳","潜水"],["跳绳","踢毽子"],["羽毛球","网球"],["乒乓球","台球"],["瑜伽","普拉提"],["滑雪","滑冰"]],
+    [["老师","教练"],["医生","护士"],["警察","保安"],["厨师","服务员"],["司机","快递员"],["程序员","设计师"],["画家","摄影师"],["歌手","演员"]],
+    [["孙悟空","哪吒"],["奥特曼","假面骑士"],["喜羊羊","熊大"],["哆啦A梦","皮卡丘"],["蜘蛛侠","蝙蝠侠"],["米老鼠","唐老鸭"],["小猪佩奇","汪汪队"],["葫芦娃","黑猫警长"]]
 ];
-let spyWord = "", spyUnder = "";
-let spyPlayers = [], spyNow = 0, spyTotal = 0, spyStart = false, spyLast = 6;
-function changeSpyCount(d) {
-    let v = parseInt(document.getElementById('spyCount').value) + d;
-    if (v < 3) v = 3;
-    if (v > 12) v = 12;
-    document.getElementById('spyCount').value = v;
+function getSpyCount(count) {
+    if (count <= 5) return 1;
+    if (count === 6) return 2;
+    if (count <= 8) return 3;
+    if (count <= 10) return 4;
+    return 4;
+}
+function changeSpyCount(num) {
+    const input = document.getElementById('spyCount');
+    let val = parseInt(input.value) + num;
+    val = Math.max(3, Math.min(12, val));
+    input.value = val;
 }
 function confirmSpy() {
-    const v = parseInt(document.getElementById('spyCount').value);
-    spyLast = v;
-    document.getElementById('spyInfo').innerText = `已确定人数：${v}人`;
-    document.getElementById('spyBtn').disabled = false;
+    spyPlayerCount = parseInt(document.getElementById('spyCount').value);
+    document.getElementById('spyInfo').innerText = `当前玩家数：${spyPlayerCount}人，卧底数：${getSpyCount(spyPlayerCount)}人`;
+}
+// 统一控制「谁是卧底」身份区的显示状态：isHint=true 表示显示隐藏提示
+function setSpyWord(text, isHint) {
+    const el = document.getElementById('spyWord');
+    el.classList.toggle('cover-hint', !!isHint);
+    el.innerText = text;
 }
 function randomSpy() {
-    const c = spyLast;
-    const lib = spyLibs[document.getElementById('spyLib').value];
-    const pair = lib[Math.floor(Math.random() * lib.length)];
-    spyWord = pair[0]; spyUnder = pair[1];
-    let under = c >=6 ? 2 :1;
-    let arr = Array(c).fill(0);
-    for (let i=0;i<under;i++) arr[i]=1;
-    arr.sort(()=>Math.random()-0.5);
-    spyPlayers = arr.map((is,i)=>({id:i+1,word:is?spyUnder:spyWord,isUnder:is===1}));
-    spyNow=0; spyTotal=c; spyStart=true;
-    document.getElementById('spyWord').innerText = `平民词：${spyWord}｜卧底：${spyUnder}`;
+    const libIdx = parseInt(document.getElementById('spyLib').value);
+    const currentLib = spyLibsAll[libIdx];
+    let remainPairs = currentLib.filter(item => !gameUsedWords.spy.some(used => used[0] === item[0] && used[1] === item[1]));
+    if (remainPairs.length === 0) {
+        setSpyWord("该分类词库已用完，请重置或换分类", false);
+        currentPreviewPair = null;
+        return;
+    }
+    currentPreviewPair = shuffleArr(remainPairs)[0];
+    const wordEl = document.getElementById('spyWord');
+    wordEl.classList.remove('cover-hint');
+    wordEl.innerHTML = `
+        <div class="word-pair">
+            <div class="pair-item">
+                <div class="pair-label">平民词</div>
+                <div style="font-size:28px;font-weight:bold;">${currentPreviewPair[0]}</div>
+            </div>
+            <div class="pair-item">
+                <div class="pair-label">卧底词</div>
+                <div style="font-size:28px;font-weight:bold;color:#e84a7c;">${currentPreviewPair[1]}</div>
+            </div>
+        </div>
+    `;
     document.getElementById('spyTip').style.display = 'none';
+    spyRoles = [];
+    currentSpyPlayer = 0;
 }
 function resetSpy() {
-    spyNow=0; spyTotal=spyLast; spyStart=false;
-    document.getElementById('spyWord').innerText = "请先确定人数，再随机抽词";
+    gameUsedWords.spy = [];
+    spyRoles = [];
+    currentSpyPlayer = 0;
+    currentPreviewPair = null;
+    setSpyWord('请先确定人数，再随机抽词', false);
     document.getElementById('spyTip').style.display = 'block';
     document.getElementById('spyResult').style.display = 'none';
-    document.getElementById('spyResultList').innerHTML = "";
 }
 function nextSpy() {
-    if (!spyStart) return alert("先抽词");
-    if (spyNow >= spyTotal) return alert("已发完");
-    const p = spyPlayers[spyNow];
-    document.getElementById('spyWord').innerText = `玩家${p.id}：${p.word}`;
-    spyNow++;
+    if (spyRoles.length === 0) {
+        if (!currentPreviewPair) {
+            setSpyWord('请先随机抽词选择词组！', false);
+            return;
+        }
+        gameUsedWords.spy.push(currentPreviewPair);
+        const spyCount = getSpyCount(spyPlayerCount);
+        spyRoles = [];
+        for (let i = 0; i < spyPlayerCount - spyCount; i++) spyRoles.push("平民：" + currentPreviewPair[0]);
+        for (let i = 0; i < spyCount; i++) spyRoles.push("卧底：" + currentPreviewPair[1]);
+        spyRoles = shuffleArr(spyRoles);
+        currentSpyPlayer = 0;
+        const word = spyRoles[currentSpyPlayer].split('：')[1];
+        setSpyWord(`第${currentSpyPlayer + 1}位玩家：${word}`, false);
+        return;
+    }
+    if (currentSpyPlayer >= spyPlayerCount - 1) {
+        setSpyWord('所有玩家已查看完毕', false);
+        return;
+    }
+    currentSpyPlayer++;
+    const word = spyRoles[currentSpyPlayer].split('：')[1];
+    setSpyWord(`第${currentSpyPlayer + 1}位玩家：${word}`, false);
+}
+// 隐藏当前玩家身份，防止下一位玩家偷看
+function hideSpy() {
+    setSpyWord('请点击“下一位玩家”按钮出示玩家的身份', true);
 }
 function toggleSpy() {
-    const b = document.getElementById('spyResult');
-    if (b.style.display === 'none') {
-        let html = "";
-        spyPlayers.forEach(p=>html += `玩家${p.id}：${p.word}（${p.isUnder?"🕵️卧底":"👤平民"}）<br>`);
-        document.getElementById('spyResultList').innerHTML = html;
-        b.style.display = 'block';
-    } else b.style.display = 'none';
+    const resultEl = document.getElementById('spyResult');
+    const listEl = document.getElementById('spyResultList');
+    if (resultEl.style.display === 'block') {
+        resultEl.style.display = 'none';
+    } else {
+        listEl.innerText = spyRoles.length === 0
+            ? '暂无身份数据，请先开始游戏！'
+            : spyRoles.map((role, idx) => `第${idx + 1}位：${role}`).join('\n');
+        resultEl.style.display = 'block';
+    }
 }
-
-// 7. 狼人杀
+// ========== 7. 狼人杀 ==========
+let wolfPlayerCount = 8;
 let wolfRoles = [];
-let wolfPlayers = [], wolfNow=0, wolfTotal=0, wolfStart=false, wolfLast=8;
-function changeWolfCount(d) {
-    let v = parseInt(document.getElementById('wolfCount').value)+d;
-    if (v<6) v=6; if (v>12) v=12;
-    document.getElementById('wolfCount').value = v;
+let currentWolfPlayer = 0;
+function changeWolfCount(num) {
+    const input = document.getElementById('wolfCount');
+    let val = parseInt(input.value) + num;
+    val = Math.max(6, Math.min(12, val));
+    input.value = val;
 }
 function confirmWolf() {
-    wolfLast = parseInt(document.getElementById('wolfCount').value);
-    document.getElementById('wolfInfo').innerText = `已确定人数：${wolfLast}人`;
-    document.getElementById('wolfBtn').disabled = false;
+    wolfPlayerCount = parseInt(document.getElementById('wolfCount').value);
+    const wolfCount = wolfPlayerCount <= 8 ? 2 : 3;
+    document.getElementById('wolfInfo').innerText = `当前玩家数：${wolfPlayerCount}人，狼人数：${wolfCount}人，预言家1人，女巫1人，平民${wolfPlayerCount - wolfCount - 2}人`;
+}
+// 统一控制「狼人杀」身份区的显示状态：isHint=true 表示显示隐藏提示
+function setWolfRole(text, isHint) {
+    const el = document.getElementById('wolfRole');
+    el.classList.toggle('cover-hint', !!isHint);
+    el.innerText = text;
 }
 function randomWolf() {
-    const c = wolfLast;
-    let wolfNum = c>=9 ?3:2;
     wolfRoles = [];
-    for (let i=0;i<wolfNum;i++) wolfRoles.push("🐺 狼人");
-    wolfRoles.push("🔮 预言家","🧪 女巫");
-    while (wolfRoles.length < c) wolfRoles.push("👤 平民");
-    wolfRoles.sort(()=>Math.random()-0.5);
-    wolfPlayers = wolfRoles.map((r,i)=>({id:i+1,role:r}));
-    wolfNow=0; wolfTotal=c; wolfStart=true;
-    document.getElementById('wolfRole').innerText = "身份已生成，请依次查看";
+    const wolfCount = wolfPlayerCount <= 8 ? 2 : 3;
+    for (let i = 0; i < wolfCount; i++) wolfRoles.push("狼人");
+    wolfRoles.push("预言家");
+    wolfRoles.push("女巫");
+    for (let i = 0; i < wolfPlayerCount - wolfCount - 2; i++) wolfRoles.push("平民");
+    wolfRoles = shuffleArr(wolfRoles);
+    currentWolfPlayer = 0;
+    setWolfRole(`第${currentWolfPlayer + 1}位玩家：${wolfRoles[currentWolfPlayer]}`, false);
     document.getElementById('wolfTip').style.display = 'none';
 }
 function resetWolf() {
-    wolfNow=0; wolfTotal=wolfLast; wolfStart=false;
-    document.getElementById('wolfRole').innerText = "请先确定人数，再随机发身份";
+    wolfRoles = [];
+    currentWolfPlayer = 0;
+    setWolfRole('请先确定人数，再随机发身份', false);
     document.getElementById('wolfTip').style.display = 'block';
     document.getElementById('wolfResult').style.display = 'none';
-    document.getElementById('wolfResultList').innerHTML = "";
 }
 function nextWolf() {
-    if (!wolfStart) return alert("先发身份");
-    if (wolfNow >= wolfTotal) return alert("已发完");
-    const p = wolfPlayers[wolfNow];
-    document.getElementById('wolfRole').innerText = `玩家${p.id}：${p.role}`;
-    wolfNow++;
+    if (wolfRoles.length === 0) {
+        setWolfRole('请先随机发身份！', false);
+        return;
+    }
+    if (currentWolfPlayer >= wolfPlayerCount - 1) {
+        setWolfRole('所有玩家已查看完毕', false);
+        return;
+    }
+    currentWolfPlayer++;
+    setWolfRole(`第${currentWolfPlayer + 1}位玩家：${wolfRoles[currentWolfPlayer]}`, false);
+}
+// 隐藏当前玩家身份，防止下一位玩家偷看
+function hideWolf() {
+    setWolfRole('请点击“下一位玩家”按钮出示玩家的身份', true);
 }
 function toggleWolf() {
-    const b = document.getElementById('wolfResult');
-    if (b.style.display === 'none') {
-        let html = "";
-        wolfPlayers.forEach(p=>html += `玩家${p.id}：${p.role}<br>`);
-        document.getElementById('wolfResultList').innerHTML = html;
-        b.style.display = 'block';
-    } else b.style.display = 'none';
-}
-
-// 8. 消消乐
-const skins = [
-    ["1","2","3","4","5","6","7","8","9","10","11","12"],
-    ["春","夏","秋","冬","风","雨","雷","电","山","河","日","月"],
-    ["😀","😎","🥳","😇","🤩","😜","🐱","🐶","🍎","🍊","⭐","🌈"]
-];
-let currentSkin = 0;
-
-let cards = [];
-let flipped = [];
-let scores = [];
-let currentPlayer = 0;
-let canClick = true;
-let playerNum = 4;
-
-function toggleRule() {
-    const content = document.getElementById('ruleContent');
-    const btn = document.querySelector('#match .fold-btn');
-    if (content.style.display === 'block') {
-        content.style.display = 'none';
-        btn.textContent = '展开';
+    const resultEl = document.getElementById('wolfResult');
+    const listEl = document.getElementById('wolfResultList');
+    if (resultEl.style.display === 'block') {
+        resultEl.style.display = 'none';
     } else {
-        content.style.display = 'block';
-        btn.textContent = '收起';
+        listEl.innerText = wolfRoles.length === 0
+            ? '暂无身份数据，请先发身份！'
+            : wolfRoles.map((role, idx) => `第${idx + 1}位：${role}`).join('\n');
+        resultEl.style.display = 'block';
     }
 }
-
-function changePlayerCount(d) {
-    let v = parseInt(document.getElementById('playerCount').value) + d;
-    if (v < 2) v = 2;
-    if (v > 5) v = 5;
-    document.getElementById('playerCount').value = v;
+// ========== 8. 消消乐 ==========
+let playerCount = 4;
+let players = [];
+let currentPlayer = 0;
+let cards = [];
+let flippedCards = [];
+let matchedPairs = 0;
+let currentThemeIndex = 1;
+const cardThemes = [
+    { name: "简单文字", symbols: ["一","二","三","四","五","六","七","八","九","十","甲","乙"] },
+    { name: "水果图案", symbols: ["🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🫐","🍈","🍒","🍑"] },
+    { name: "颜色色块", symbols: ["#ff3b30","#ff9500","#ffcc00","#34c759","#007aff","#af52de","#ffc0cb","#ffffff","#ff3b30","#ff9500","#ffcc00","#34c759"] },
+    { name: "可爱图案", symbols: ["🐱","🐶","🐰","🐼","🐻","🐥","🌸","🍭","🍬","🧁","🎀","💖"] },
+    { name: "数字图案", symbols: ["1","2","3","4","5","6","7","8","9","10","11","12"] }
+];
+function changePlayerCount(num) {
+    const input = document.getElementById('playerCount');
+    let val = parseInt(input.value) + num;
+    val = Math.max(2, Math.min(5, val));
+    input.value = val;
 }
 function setPlayerCount() {
-    playerNum = parseInt(document.getElementById('playerCount').value);
-    initGame();
+    playerCount = parseInt(document.getElementById('playerCount').value);
+    players = Array(playerCount).fill(0);
+    initScoreBoard();
+    initMatchGame();
 }
-
-function initGame() {
-    scores = new Array(playerNum).fill(0);
-    currentPlayer = 0;
-    flipped = [];
-    canClick = true;
-
-    let nums = [];
-    const set = skins[currentSkin];
-    for (let i=0; i<12; i++) {
-        nums.push(set[i], set[i]);
+function initScoreBoard() {
+    const scoreBoard = document.getElementById('scoreBoard');
+    scoreBoard.innerHTML = '';
+    for (let i = 0; i < playerCount; i++) {
+        const playerEl = document.createElement('div');
+        playerEl.className = `player ${i === 0 ? 'active' : ''}`;
+        playerEl.id = `player${i}`;
+        playerEl.innerText = `玩家${i+1}：${players[i]}分`;
+        scoreBoard.appendChild(playerEl);
     }
-    nums.sort(() => Math.random() - 0.5);
-    cards = nums;
-
-    renderCards();
-    updateScoreBoard();
 }
-
+function initMatchGame() {
+    const symbols = cardThemes[currentThemeIndex].symbols;
+    cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+    flippedCards = [];
+    matchedPairs = 0;
+    currentPlayer = 0;
+    renderCards();
+    initScoreBoard();
+    document.getElementById('themeTip').innerText = `当前主题：${cardThemes[currentThemeIndex].name}`;
+}
 function renderCards() {
     const grid = document.getElementById('cardGrid');
     grid.innerHTML = '';
-    for (let i=0; i<24; i++) {
+    cards.forEach((symbol, idx) => {
         const card = document.createElement('div');
         card.className = 'card';
-        card.dataset.id = i;
-        card.textContent = '';
-        card.onclick = () => flipCard(i);
+        card.dataset.id = idx;
+        card.addEventListener('click', flipCard);
         grid.appendChild(card);
-    }
-}
-
-function flipCard(id) {
-    if (!canClick) return;
-    const card = document.querySelector(`#match .card[data-id="${id}"]`);
-    if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
-
-    card.classList.add('flipped');
-    card.textContent = cards[id];
-    flipped.push(id);
-
-    if (flipped.length === 2) {
-        canClick = false;
-        setTimeout(checkMatch, 600);
-    }
-}
-
-function checkMatch() {
-    const [a,b] = flipped;
-    const cardA = document.querySelector(`#match .card[data-id="${a}"]`);
-    const cardB = document.querySelector(`#match .card[data-id="${b}"]`);
-
-    if (cards[a] === cards[b]) {
-        cardA.classList.add('matched');
-        cardB.classList.add('matched');
-        scores[currentPlayer]++;
-        flipped = [];
-        canClick = true;
-    } else {
-        cardA.classList.remove('flipped');
-        cardB.classList.remove('flipped');
-        cardA.textContent = '';
-        cardB.textContent = '';
-        flipped = [];
-        currentPlayer = (currentPlayer + 1) % playerNum;
-        canClick = true;
-    }
-
-    updateScoreBoard();
-    checkGameOver();
-}
-
-function shuffleCards() {
-    const matchedIds = [];
-    document.querySelectorAll('#match .card.matched').forEach(c=>{
-        matchedIds.push(Number(c.dataset.id));
     });
-
-    let remain = [];
-    for (let i=0; i<24; i++) {
-        if (!matchedIds.includes(i)) remain.push(cards[i]);
+}
+function flipCard(e) {
+    const card = e.target;
+    if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    if (flippedCards.length >= 2) return;
+    const idx = parseInt(card.dataset.id);
+    if (currentThemeIndex === 2) {
+        card.style.backgroundColor = cards[idx];
+    } else {
+        card.innerHTML = cards[idx];
     }
-    remain.sort(() => Math.random() - 0.5);
-
-    let newCards = [];
-    let ptr = 0;
-    for (let i=0; i<24; i++) {
-        if (matchedIds.includes(i)) newCards.push(cards[i]);
-        else newCards.push(remain[ptr++]);
+    card.classList.add('flipped');
+    flippedCards.push({ el: card, idx });
+    if (flippedCards.length === 2) {
+        const [card1, card2] = flippedCards;
+        if (cards[card1.idx] === cards[card2.idx]) {
+            setTimeout(() => {
+                card1.el.classList.add('matched');
+                card2.el.classList.add('matched');
+                flippedCards = [];
+                matchedPairs++;
+                players[currentPlayer]++;
+                document.getElementById(`player${currentPlayer}`).innerText = `玩家${currentPlayer+1}：${players[currentPlayer]}分`;
+                if (matchedPairs === 12) {
+                    alert(`游戏结束！玩家${currentPlayer+1}获胜！`);
+                }
+            }, 500);
+        } else {
+            setTimeout(() => {
+                card1.el.classList.remove('flipped');
+                card2.el.classList.remove('flipped');
+                if (currentThemeIndex === 2) {
+                    card1.el.style.backgroundColor = '';
+                    card2.el.style.backgroundColor = '';
+                } else {
+                    card1.el.innerHTML = '';
+                    card2.el.innerHTML = '';
+                }
+                flippedCards = [];
+                document.getElementById(`player${currentPlayer}`).classList.remove('active');
+                currentPlayer = (currentPlayer + 1) % playerCount;
+                document.getElementById(`player${currentPlayer}`).classList.add('active');
+            }, 1000);
+        }
     }
-    cards = newCards;
-    flipped = [];
-    canClick = true;
+}
+function shuffleCards() {
+    const symbols = cardThemes[currentThemeIndex].symbols;
+    cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
     renderCards();
 }
-
 function changeSkin() {
-    currentSkin = (currentSkin + 1) % skins.length;
-    initGame();
+    currentThemeIndex = (currentThemeIndex + 1) % cardThemes.length;
+    initMatchGame();
 }
-
-function updateScoreBoard() {
-    const board = document.getElementById('scoreBoard');
-    board.innerHTML = '';
-    for (let i=0; i<playerNum; i++) {
-        const p = document.createElement('div');
-        p.className = 'player';
-        p.id = `p${i+1}`;
-        p.textContent = `玩家${i+1}：${scores[i]}分`;
-        if (i === currentPlayer) p.classList.add('active');
-        board.appendChild(p);
-    }
-}
-
-function checkGameOver() {
-    const allMatched = document.querySelectorAll('#match .card.matched').length === 24;
-    if (allMatched) {
-        const maxScore = Math.max(...scores);
-        const winners = scores.map((s,i)=>s===maxScore?i+1:null).filter(Boolean);
-        setTimeout(()=>alert(`游戏结束！\n最高分：${maxScore}分\n获胜玩家：${winners.join('、')}`),300);
-    }
-}
-
-// 9. 女巫的毒药
-let poisonCells = [];
-let p1Choice = -1;
-let p2Choice = -1;
-let poisonPhase = 0;
-let poisonCurrentPlayer = 1;
-let poisonGameOver = false;
-
-function toggleRulePoison() {
-    const content = document.getElementById('ruleContentPoison');
-    const btn = document.querySelector('#poison .fold-btn');
-    if (content.style.display === 'block') {
-        content.style.display = 'none';
-        btn.textContent = '展开';
-    } else {
-        content.style.display = 'block';
-        btn.textContent = '收起';
-    }
-}
-
+// ========== 9. 女巫的毒药 ==========
+let poisonGridData = Array(9).fill('');
+let gamePhase = 0;
+let currentPoisonPlayer = 1;
+let selectedCell = -1;
+let player1Poison = -1;
+let player2Poison = -1;
 function initPoisonGrid() {
     const grid = document.getElementById('poisonGrid');
     grid.innerHTML = '';
-    poisonCells = [];
+    poisonGridData = Array(9).fill('');
     for (let i = 0; i < 9; i++) {
         const cell = document.createElement('div');
         cell.className = 'cell';
         cell.dataset.id = i;
-        cell.textContent = '?';
-        cell.onclick = () => clickPoisonCell(i);
+        cell.addEventListener('click', selectPoisonCell);
         grid.appendChild(cell);
-        poisonCells.push(cell);
-    }
-    p1Choice = -1;
-    p2Choice = -1;
-    poisonPhase = 0;
-    poisonCurrentPlayer = 1;
-    poisonGameOver = false;
-    updatePoisonTip();
-    updatePoisonTurn();
-}
-
-function clickPoisonCell(id) {
-    if (poisonGameOver) return;
-
-    if (poisonPhase === 0) {
-        if (p1Choice !== -1) {
-            poisonCells[p1Choice].classList.remove('poison');
-            poisonCells[p1Choice].textContent = '?';
-        }
-        p1Choice = id;
-        poisonCells[id].classList.add('poison');
-        poisonCells[id].textContent = '1毒';
-        return;
-    }
-    if (poisonPhase === 1) {
-        if (p2Choice !== -1) {
-            poisonCells[p2Choice].classList.remove('poison');
-            poisonCells[p2Choice].textContent = '?';
-        }
-        p2Choice = id;
-        poisonCells[id].classList.add('poison');
-        poisonCells[id].textContent = '2毒';
-        return;
-    }
-
-    if (poisonCells[id].classList.contains('safe') || poisonCells[id].classList.contains('poison')) return;
-
-    if (id === p1Choice || id === p2Choice) {
-        poisonCells[id].classList.add('poison');
-        poisonCells[id].textContent = id === p1Choice ? '1毒药' : '2毒药';
-        endPoisonGame(poisonCurrentPlayer === 1 ? 2 : 1);
-    } else {
-        poisonCells[id].classList.add('safe');
-        poisonCells[id].textContent = '安全';
-        poisonCurrentPlayer = poisonCurrentPlayer === 1 ? 2 : 1;
-        updatePoisonTurn();
     }
 }
-
+function initPoisonGame() {
+    gamePhase = 0;
+    currentPoisonPlayer = 1;
+    selectedCell = -1;
+    player1Poison = -1;
+    player2Poison = -1;
+    initPoisonGrid();
+    document.getElementById('tip').innerText = '玩家1，请选择你的毒药格子，然后点【确认】';
+    document.getElementById('turn').innerText = '当前：玩家1 放置毒药';
+    document.getElementById('confirmBtnPoison').style.display = 'inline-block';
+}
+function selectPoisonCell(e) {
+    const cellId = parseInt(e.target.dataset.id);
+    const cells = document.querySelectorAll('#poisonGrid .cell');
+    if (gamePhase === 0 || gamePhase === 1) {
+        cells.forEach(c => c.classList.remove('poison'));
+        selectedCell = cellId;
+        cells[cellId].classList.add('poison');
+        return;
+    }
+    if (gamePhase === 2) {
+        if (poisonGridData[cellId] !== '') return;
+        if (cellId === player1Poison || cellId === player2Poison) {
+            poisonGridData[cellId] = 'poison';
+            cells[player1Poison].classList.add('poison');
+            cells[player1Poison].innerText = '💀1';
+            cells[player2Poison].classList.add('poison');
+            cells[player2Poison].innerText = '💀2';
+            document.getElementById('tip').innerText = `玩家${currentPoisonPlayer}点中毒药！玩家${currentPoisonPlayer === 1 ? 2 : 1}获胜！`;
+            document.getElementById('turn').innerText = '游戏结束';
+            gamePhase = 3;
+            return;
+        } else {
+            cells[cellId].classList.add('safe');
+            cells[cellId].innerText = '✓';
+            poisonGridData[cellId] = 'safe';
+            currentPoisonPlayer = currentPoisonPlayer === 1 ? 2 : 1;
+            document.getElementById('turn').innerText = `当前：玩家${currentPoisonPlayer} 行动`;
+        }
+    }
+}
 function confirmPoison() {
-    if (poisonPhase === 0) {
-        if (p1Choice === -1) return alert('请先选一个格子！');
-        poisonPhase = 1;
-        poisonCells[p1Choice].classList.remove('poison');
-        poisonCells[p1Choice].textContent = '?';
-        updatePoisonTip();
-        updatePoisonTurn();
-    } else if (poisonPhase === 1) {
-        if (p2Choice === -1) return alert('请先选一个格子！');
-        poisonPhase = 2;
-        poisonCells[p2Choice].classList.remove('poison');
-        poisonCells[p2Choice].textContent = '?';
-        updatePoisonTip();
-        updatePoisonTurn();
-        document.getElementById('confirmBtnPoison').disabled = true;
+    if (selectedCell === -1) {
+        alert('请先选择一个格子作为毒药！');
+        return;
+    }
+    const cells = document.querySelectorAll('#poisonGrid .cell');
+    if (gamePhase === 0) {
+        player1Poison = selectedCell;
+        gamePhase = 1;
+        currentPoisonPlayer = 2;
+        selectedCell = -1;
+        cells.forEach(c => { c.classList.remove('poison'); c.innerText = ''; });
+        document.getElementById('tip').innerText = '玩家2，请选择你的毒药格子，然后点【确认】';
+        document.getElementById('turn').innerText = '当前：玩家2 放置毒药';
+    } else if (gamePhase === 1) {
+        player2Poison = selectedCell;
+        gamePhase = 2;
+        currentPoisonPlayer = 1;
+        selectedCell = -1;
+        cells.forEach(c => { c.classList.remove('poison'); c.innerText = ''; });
+        document.getElementById('tip').innerText = '游戏开始！玩家1先点击格子试探';
+        document.getElementById('turn').innerText = '当前：玩家1 行动';
+        document.getElementById('confirmBtnPoison').style.display = 'none';
     }
 }
-
-function endPoisonGame(winner) {
-    poisonGameOver = true;
-    poisonCells[p1Choice].classList.add('poison');
-    poisonCells[p1Choice].textContent = '1毒药';
-    poisonCells[p2Choice].classList.add('poison');
-    poisonCells[p2Choice].textContent = '2毒药';
-    document.getElementById('tip').innerHTML = `游戏结束！玩家${winner}获胜！`;
-    document.getElementById('turn').textContent = '';
-}
-
-function updatePoisonTip() {
-    const tip = document.getElementById('tip');
-    if (poisonPhase === 0) tip.textContent = '玩家1，请选择你的毒药格子，然后点【确认】';
-    else if (poisonPhase === 1) tip.textContent = '玩家2，请选择你的毒药格子，然后点【确认】';
-    else tip.textContent = `玩家${poisonCurrentPlayer}，点击任意格子试探`;
-}
-
-function updatePoisonTurn() {
-    const turn = document.getElementById('turn');
-    if (poisonPhase === 0) turn.textContent = '当前：玩家1 放置毒药';
-    else if (poisonPhase === 1) turn.textContent = '当前：玩家2 放置毒药';
-    else turn.textContent = `当前：玩家${poisonCurrentPlayer} 行动`;
-}
-
 function restartGame() {
-    initPoisonGrid();
+    initPoisonGame();
 }
-
-// 页面加载初始化所有游戏
+// ========== 10. 序列记忆 ==========
+const memoryGrid = document.getElementById('memory-grid');
+const memoryScoreEl = document.getElementById('memory-score');
+const memoryLivesEl = document.getElementById('memory-lives');
+const memoryLevelEl = document.getElementById('memory-level');
+const btnMemoryNormal = document.getElementById('btn-memory-normal');
+const btnMemoryHard = document.getElementById('btn-memory-hard');
+const btnMemoryLives = document.getElementById('btn-memory-lives');
+let memorySequence = [];
+let memoryClickedSet = new Set();
+let memoryScore = 0;
+let memoryCurrentLevel = 1;
+let memoryStreak = 0;
+let memoryDifficulty = 'normal';
+let memoryHasThreeLives = false;
+let memoryLives = 1;
+let memoryIsPlaying = false;
+let memoryIsShowing = false;
+function initMemoryGrid() {
+    memoryGrid.innerHTML = '';
+    for (let i = 0; i < 16; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.dataset.index = i;
+        cell.addEventListener('click', () => handleMemoryCellClick(i));
+        memoryGrid.appendChild(cell);
+    }
+}
+function memoryBatchUpdateCells(callback) {
+    const cells = document.querySelectorAll('#memory .cell');
+    cells.forEach(cell => {
+        cell.style.transition = 'none';
+    });
+    callback();
+    cells.forEach(cell => {
+        window.getComputedStyle(cell).backgroundColor;
+    });
+    requestAnimationFrame(() => {
+        cells.forEach(cell => {
+            cell.style.transition = '';
+        });
+    });
+    void memoryGrid.offsetHeight;
+}
+function switchMemoryDifficulty(mode) {
+    memoryDifficulty = mode;
+    if (mode === 'normal') {
+        btnMemoryNormal.classList.add('active');
+        btnMemoryNormal.classList.remove('secondary');
+        btnMemoryHard.classList.add('secondary');
+        btnMemoryHard.classList.remove('active');
+        memoryCurrentLevel = 1;
+    } else {
+        btnMemoryHard.classList.add('active');
+        btnMemoryHard.classList.remove('secondary');
+        btnMemoryNormal.classList.add('secondary');
+        btnMemoryNormal.classList.remove('active');
+        memoryCurrentLevel = 10;
+    }
+    resetMemoryGame();
+}
+function toggleMemoryThreeLives() {
+    memoryHasThreeLives = !memoryHasThreeLives;
+    if (memoryHasThreeLives) {
+        btnMemoryLives.classList.add('active');
+        btnMemoryLives.classList.remove('secondary');
+        memoryLives = 3;
+    } else {
+        btnMemoryLives.classList.add('secondary');
+        btnMemoryLives.classList.remove('active');
+        memoryLives = 1;
+    }
+    resetMemoryGame();
+}
+function updateMemoryUI() {
+    memoryScoreEl.textContent = memoryScore;
+    memoryLevelEl.textContent = memoryCurrentLevel;
+    memoryLivesEl.textContent = '❤️'.repeat(memoryLives);
+}
+function generateMemorySequence() {
+    const pool = Array.from({length: 16}, (_, i) => i);
+    memorySequence = [];
+    for (let i = 0; i < memoryCurrentLevel; i++) {
+        const randomIndex = Math.floor(Math.random() * pool.length);
+        memorySequence.push(pool.splice(randomIndex, 1)[0]);
+    }
+}
+async function showMemorySequence() {
+    if (!document.getElementById('memory').classList.contains('active')) return;
+    memoryIsShowing = true;
+    memoryClickedSet.clear();
+    memoryBatchUpdateCells(() => {
+        document.querySelectorAll('#memory .cell').forEach(cell => {
+            cell.classList.remove('active');
+        });
+        memorySequence.forEach(index => {
+            memoryGrid.children[index].classList.add('active');
+        });
+    });
+    await memorySleep(1000);
+    if (!document.getElementById('memory').classList.contains('active')) {
+        memoryIsShowing = false;
+        return;
+    }
+    memoryBatchUpdateCells(() => {
+        memorySequence.forEach(index => {
+            memoryGrid.children[index].classList.remove('active');
+        });
+    });
+    memoryIsShowing = false;
+}
+function memorySleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+function handleMemoryCellClick(index) {
+    if (!memoryIsPlaying || memoryIsShowing) return;
+    if (!document.getElementById('memory').classList.contains('active')) return;
+    if (memoryClickedSet.has(index)) return;
+    if (memorySequence.includes(index)) {
+        memoryClickedSet.add(index);
+        memoryGrid.children[index].classList.add('active');
+        if (memoryClickedSet.size === memorySequence.length) {
+            memoryScore++;
+            memoryStreak++;
+            handleMemoryLevelUp();
+            updateMemoryUI();
+            memoryBatchUpdateCells(() => {
+                memorySequence.forEach(i => memoryGrid.children[i].classList.remove('active'));
+            });
+            setTimeout(() => {
+                if (!document.getElementById('memory').classList.contains('active')) return;
+                generateMemorySequence();
+                showMemorySequence();
+            }, 800);
+        }
+    } else {
+        handleMemoryWrong();
+    }
+}
+function handleMemoryLevelUp() {
+    if (memoryDifficulty === 'normal') {
+        if (memoryCurrentLevel < 10) {
+            memoryCurrentLevel++;
+        }
+    } else {
+        if (memoryStreak >= 3 && memoryCurrentLevel < 13) {
+            memoryCurrentLevel++;
+            memoryStreak = 0;
+        }
+    }
+}
+function handleMemoryWrong() {
+    memoryLives--;
+    memoryStreak = 0;
+    updateMemoryUI();
+    if (memoryLives <= 0) {
+        memoryIsPlaying = false;
+        alert(`游戏结束！最终积分：${memoryScore}，最高序列长度：${memoryCurrentLevel}`);
+        return;
+    }
+    setTimeout(() => {
+        if (!document.getElementById('memory').classList.contains('active')) return;
+        generateMemorySequence();
+        showMemorySequence();
+    }, 800);
+}
+function startMemoryGame() {
+    if (memoryIsShowing) return;
+    memoryScore = 0;
+    memoryStreak = 0;
+    memoryClickedSet.clear();
+    memoryLives = memoryHasThreeLives ? 3 : 1;
+    memoryCurrentLevel = memoryDifficulty === 'normal' ? 1 : 10;
+    memoryIsPlaying = true;
+    updateMemoryUI();
+    generateMemorySequence();
+    setTimeout(() => showMemorySequence(), 500);
+}
+function resetMemoryGame() {
+    memoryIsPlaying = false;
+    memoryIsShowing = false;
+    memorySequence = [];
+    memoryClickedSet.clear();
+    memoryScore = 0;
+    memoryStreak = 0;
+    memoryCurrentLevel = memoryDifficulty === 'normal' ? 1 : 10;
+    memoryLives = memoryHasThreeLives ? 3 : 1;
+    memoryBatchUpdateCells(() => {
+        document.querySelectorAll('#memory .cell').forEach(cell => {
+            cell.classList.remove('active');
+        });
+    });
+    updateMemoryUI();
+}
+// ========== 11. 抽字游戏 ==========
+const charLibraryBase = [
+    { char: '众', pinyin: 'zhòng', strokes: 6, category: 'short' },
+    { char: '品', pinyin: 'pǐn', strokes: 9, category: 'short' },
+    { char: '垚', pinyin: 'yáo', strokes: 9, category: 'short' },
+    { char: '骉', pinyin: 'biāo', strokes: 9, category: 'short' },
+    { char: '姦', pinyin: 'jiān', strokes: 9, category: 'short' },
+    { char: '厽', pinyin: 'lěi', strokes: 6, category: 'short' },
+    { char: '叒', pinyin: 'ruò', strokes: 6, category: 'short' },
+    { char: '壵', pinyin: 'zhuàng', strokes: 9, category: 'short' },
+    { char: '尛', pinyin: 'mó', strokes: 9, category: 'short' },
+    { char: '孨', pinyin: 'zhuǎn', strokes: 9, category: 'short' },
+    { char: '刕', pinyin: 'lí', strokes: 6, category: 'short' },
+    { char: '劦', pinyin: 'xié', strokes: 6, category: 'short' },
+    { char: '森', pinyin: 'sēn', strokes: 12, category: 'short' },
+    { char: '淼', pinyin: 'miǎo', strokes: 12, category: 'short' },
+    { char: '焱', pinyin: 'yàn', strokes: 12, category: 'short' },
+    { char: '晶', pinyin: 'jīng', strokes: 12, category: 'short' },
+    { char: '犇', pinyin: 'bēn', strokes: 12, category: 'short' },
+    { char: '猋', pinyin: 'biāo', strokes: 12, category: 'short' },
+    { char: '掱', pinyin: 'pá', strokes: 12, category: 'short' },
+    { char: '毳', pinyin: 'cuì', strokes: 12, category: 'short' },
+    { char: '惢', pinyin: 'suǒ', strokes: 12, category: 'short' },
+    { char: '歮', pinyin: 'sè', strokes: 12, category: 'short' },
+    { char: '叕', pinyin: 'zhuó', strokes: 8, category: 'short' },
+    { char: '茻', pinyin: 'mǎng', strokes: 12, category: 'short' },
+    { char: '㠭', pinyin: 'zhǎn', strokes: 12, category: 'short' },
+    { char: '磊', pinyin: 'lěi', strokes: 15, category: 'medium' },
+    { char: '皛', pinyin: 'xiǎo', strokes: 15, category: 'medium' },
+    { char: '畾', pinyin: 'léi', strokes: 15, category: 'medium' },
+    { char: '羴', pinyin: 'shān', strokes: 18, category: 'medium' },
+    { char: '聶', pinyin: 'niè', strokes: 18, category: 'medium' },
+    { char: '蟲', pinyin: 'chóng', strokes: 18, category: 'medium' },
+    { char: '舙', pinyin: 'huà', strokes: 18, category: 'medium' },
+    { char: '燚', pinyin: 'yì', strokes: 16, category: 'medium' },
+    { char: '㵘', pinyin: 'màn', strokes: 16, category: 'medium' },
+    { char: '朤', pinyin: 'lǎng', strokes: 16, category: 'medium' },
+    { char: '𣊫', pinyin: 'liù', strokes: 16, category: 'medium' },
+    { char: '轟', pinyin: 'hōng', strokes: 21, category: 'long' },
+    { char: '譶', pinyin: 'tà', strokes: 21, category: 'long' },
+    { char: '鑫', pinyin: 'xīn', strokes: 24, category: 'long' },
+    { char: '矗', pinyin: 'chù', strokes: 24, category: 'long' },
+    { char: '雥', pinyin: 'zá', strokes: 24, category: 'long' },
+    { char: '灥', pinyin: 'xún', strokes: 27, category: 'long' },
+    { char: '飍', pinyin: 'xiū', strokes: 27, category: 'long' },
+    { char: '馫', pinyin: 'xīn', strokes: 27, category: 'long' },
+    { char: '飝', pinyin: 'fēi', strokes: 27, category: 'long' },
+    { char: '靐', pinyin: 'bìng', strokes: 39, category: 'long' },
+    { char: '麤', pinyin: 'cū', strokes: 33, category: 'long' },
+    { char: '鱻', pinyin: 'xiān', strokes: 33, category: 'long' },
+    { char: '龘', pinyin: 'dá', strokes: 48, category: 'long' },
+    { char: '𪚥', pinyin: 'zhé', strokes: 64, category: 'long' },
+    { char: '䨻', pinyin: 'bèng', strokes: 52, category: 'long' },
+    { char: '𰻞', pinyin: 'biáng', strokes: 42, category: 'long' }
+];
+const charLibraryCommon = [
+    { char: '饕', pinyin: 'tāo', strokes: 22, category: 'long' },
+    { char: '餮', pinyin: 'tiè', strokes: 18, category: 'medium' },
+    { char: '曦', pinyin: 'xī', strokes: 20, category: 'medium' },
+    { char: '耀', pinyin: 'yào', strokes: 20, category: 'medium' },
+    { char: '瓣', pinyin: 'bàn', strokes: 19, category: 'medium' },
+    { char: '赢', pinyin: 'yíng', strokes: 17, category: 'medium' },
+    { char: '麟', pinyin: 'lín', strokes: 23, category: 'long' },
+    { char: '瀚', pinyin: 'hàn', strokes: 19, category: 'medium' },
+    { char: '骥', pinyin: 'jì', strokes: 19, category: 'medium' },
+    { char: '衢', pinyin: 'qú', strokes: 24, category: 'long' },
+    { char: '懿', pinyin: 'yì', strokes: 22, category: 'long' },
+    { char: '黛', pinyin: 'dài', strokes: 17, category: 'medium' },
+    { char: '黜', pinyin: 'chù', strokes: 17, category: 'medium' },
+    { char: '黝', pinyin: 'yǒu', strokes: 17, category: 'medium' },
+    { char: '黠', pinyin: 'xiá', strokes: 18, category: 'medium' },
+    { char: '羹', pinyin: 'gēng', strokes: 19, category: 'medium' },
+    { char: '鬓', pinyin: 'bìn', strokes: 20, category: 'medium' },
+    { char: '髓', pinyin: 'suǐ', strokes: 21, category: 'long' },
+    { char: '鼾', pinyin: 'hān', strokes: 17, category: 'medium' },
+    { char: '魑', pinyin: 'chī', strokes: 19, category: 'medium' },
+    { char: '魅', pinyin: 'mèi', strokes: 14, category: 'medium' },
+    { char: '魍', pinyin: 'wǎng', strokes: 13, category: 'medium' },
+    { char: '魉', pinyin: 'liǎng', strokes: 16, category: 'medium' },
+    { char: '鳌', pinyin: 'áo', strokes: 18, category: 'medium' },
+    { char: '鳞', pinyin: 'lín', strokes: 20, category: 'medium' },
+    { char: '籁', pinyin: 'lài', strokes: 19, category: 'medium' },
+    { char: '馨', pinyin: 'xīn', strokes: 20, category: 'medium' },
+    { char: '霰', pinyin: 'xiàn', strokes: 20, category: 'medium' },
+    { char: '霾', pinyin: 'mái', strokes: 22, category: 'long' },
+    { char: '鹳', pinyin: 'guàn', strokes: 22, category: 'long' },
+    { char: '鹬', pinyin: 'yù', strokes: 17, category: 'medium' },
+    { char: '鳍', pinyin: 'qí', strokes: 18, category: 'medium' },
+    { char: '鳝', pinyin: 'shàn', strokes: 20, category: 'medium' },
+    { char: '鼹', pinyin: 'yǎn', strokes: 22, category: 'long' },
+    { char: '鼬', pinyin: 'yòu', strokes: 18, category: 'medium' },
+    { char: '髌', pinyin: 'bìn', strokes: 19, category: 'medium' },
+    { char: '齁', pinyin: 'hōu', strokes: 19, category: 'medium' },
+    { char: '夔', pinyin: 'kuí', strokes: 21, category: 'long' },
+    { char: '巉', pinyin: 'chán', strokes: 20, category: 'medium' },
+    { char: '巍', pinyin: 'wēi', strokes: 20, category: 'medium' },
+    { char: '礴', pinyin: 'bó', strokes: 21, category: 'long' },
+    { char: '蟾', pinyin: 'chán', strokes: 19, category: 'medium' },
+    { char: '糯', pinyin: 'nuò', strokes: 20, category: 'medium' },
+    { char: '譬', pinyin: 'pì', strokes: 20, category: 'medium' },
+    { char: '蹭', pinyin: 'cèng', strokes: 19, category: 'medium' },
+    { char: '蹬', pinyin: 'dēng', strokes: 19, category: 'medium' },
+    { char: '攒', pinyin: 'zǎn', strokes: 19, category: 'medium' },
+    { char: '囊', pinyin: 'náng', strokes: 22, category: 'long' }
+];
+let charCurrentCategory = '';
+let charHasCommon = false;
+let charHistory = [];
+function getCharLibrary() {
+    return charHasCommon ? [...charLibraryBase, ...charLibraryCommon] : [...charLibraryBase];
+}
+function switchCharCategory(category) {
+    charCurrentCategory = category;
+    ['short', 'medium', 'long'].forEach(c => {
+        const btn = document.getElementById(`btn-char-${c}`);
+        if (c === category) {
+            btn.classList.add('active');
+            btn.classList.remove('secondary');
+        } else {
+            btn.classList.add('secondary');
+            btn.classList.remove('active');
+        }
+    });
+    const lib = getCharLibrary().filter(item => item.category === category);
+    if (lib.length === 0) return;
+    const randomItem = shuffleArr(lib)[0];
+    renderCharDisplay(randomItem);
+    addCharHistory(randomItem);
+}
+function toggleCharCommon() {
+    charHasCommon = !charHasCommon;
+    const btn = document.getElementById('btn-char-common');
+    if (charHasCommon) {
+        btn.classList.add('active');
+        btn.classList.remove('secondary');
+    } else {
+        btn.classList.add('secondary');
+        btn.classList.remove('active');
+    }
+}
+function renderCharDisplay(item) {
+    document.getElementById('char-pinyin').innerText = item.pinyin;
+    document.getElementById('char-main').innerText = item.char;
+    document.getElementById('char-strokes').innerText = `${item.strokes} 画`;
+}
+function addCharHistory(item) {
+    charHistory.unshift(item);
+    const listEl = document.getElementById('char-history-list');
+    listEl.innerHTML = charHistory.map(i =>
+        `<span class="history-item">${i.char}<span>${i.pinyin} ${i.strokes}画</span></span>`
+    ).join('');
+}
+function resetCharGame() {
+    charCurrentCategory = '';
+    charHasCommon = false;
+    charHistory = [];
+    ['short', 'medium', 'long'].forEach(c => {
+        const btn = document.getElementById(`btn-char-${c}`);
+        btn.classList.add('secondary');
+        btn.classList.remove('active');
+    });
+    document.getElementById('btn-char-common').classList.add('secondary');
+    document.getElementById('btn-char-common').classList.remove('active');
+    document.getElementById('char-pinyin').innerText = '请选择笔画分类开始抽字';
+    document.getElementById('char-main').innerText = '?';
+    document.getElementById('char-strokes').innerText = '';
+    document.getElementById('char-history-list').innerText = '暂无记录';
+}
+// ========== 页面加载初始化 ==========
 window.onload = function() {
-    initGame();
-    initPoisonGrid();
+    initPoisonGame();
+    renderBrainAll();
+    setPlayerCount();
+    confirmSpy();
+    confirmWolf();
+    initMemoryGrid();
+    updateMemoryUI();
 };
 </script>
-
 </body>
 </html>
