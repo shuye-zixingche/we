@@ -59,6 +59,16 @@
         #draw .btn.active { background: #e68900; }
         #draw .btn.secondary { background: #6c757d; }
         #draw .num-btn { background: #ff9800; color:white; }
+        #draw .word-display.hidden-answer {
+            font-size: 17px !important;
+            font-weight: normal !important;
+            color: #888 !important;
+            background: #f5f5f5;
+            border-radius: 8px;
+            text-align: center;
+            line-height: 1.6;
+            padding: 10px 15px;
+        }
 
         #team .section { background: #f1f8e9; }
         #team .fold-title { color: #4caf50; }
@@ -228,6 +238,9 @@
         #relay .btn.secondary:hover { background: #5a6268; }
         #relay .btn.active { background: #c2185b; }
         #relay .num-btn { background: #e91e63; color: white; }
+#relay .word-display {
+    flex-direction: column;
+}
     </style>
 </head>
 <body>
@@ -272,6 +285,7 @@
         <div class="section center-btn">
             <button class="btn" onclick="getDraw()">🎲 随机出题</button>
             <button class="btn" onclick="resetDraw()">🔄 重置词库</button>
+            <button class="btn secondary" id="drawHideBtn" onclick="toggleDrawHide()" style="display:none;">🙈 隐藏答案</button>
         </div>
         <div class="box">
             <div id="drawWord" class="word-display">点击按钮出题</div>
@@ -832,8 +846,8 @@
                 <p>3. 最后一位大声说出自己听到的内容。</p>
                 <p>4. 所有人说完后点「揭晓原句」，对比还原度。</p>
                 <p>5. 只允许耳语，不能写字、不能比手势、不能重复太多次。</p>
-                <p><strong>😊 绕口令玩法：</strong></p>
-                <p>1. 点击「随机绕口令」生成一条绕口令。</p>
+                <p><strong>😝 绕口令玩法：</strong></p>
+                <p>1. 点击「随机绕口令」生成一条绕口令（含经典绕口令 + 回文诗句）。</p>
                 <p>2. 点击「显示答案」查看，点击「隐藏答案」收起。</p>
                 <p>3. 既可以自己一个人练习朗读，也可以当作传声筒使用——看完后隐藏，传给下一位玩家背诵。</p>
                 <p><strong>💡 显示答案按钮：</strong>所有模式下主持人可以随时点「显示答案」查看原句。没开始游戏前点击会提示先开始。</p>
@@ -845,7 +859,7 @@
                 <label>游戏模式：</label>
                 <button class="btn active" id="btn-relay-simple" onclick="switchRelayMode('simple')">😊 简易模式</button>
                 <button class="btn secondary" id="btn-relay-hard" onclick="switchRelayMode('hard')">🔥 困难模式</button>
-                <button class="btn secondary" id="btn-relay-tongue" onclick="switchRelayMode('tongue')">😊 绕口令模式</button>
+                <button class="btn secondary" id="btn-relay-tongue" onclick="switchRelayMode('tongue')">😝 绕口令模式</button>
             </div>
             <div class="row" id="relayPlayerRow">
                 <label>玩家人数：</label>
@@ -867,7 +881,7 @@
         </div>
         <div class="box">
             <div id="relayStatus" class="word-display">请点击「开始传声」开始游戏</div>
-            <div id="relayAnswerBox" style="display:none;margin-top:15px;padding:15px;background:#fff5f8;border-radius:10px;font-size:20px;color:#e91e63;font-weight:bold;line-height:1.6;"></div>
+            <div id="relayAnswerBox" style="display:none;margin-top:15px;padding:15px;background:#fff5f8;border-radius:10px;line-height:1.5;"></div>
             <div id="relayAction" style="margin-top:15px;"></div>
         </div>
         <div class="section">
@@ -1099,6 +1113,25 @@ const drawModeRules = {
 };
 const drawModeLabels = { draw: '画画模式', act: '表演模式' };
 let currentDrawMode = 'draw';
+let drawWordHidden = false;
+let drawWordCache = '';
+
+function toggleDrawHide() {
+    const wordEl = document.getElementById('drawWord');
+    const btn = document.getElementById('drawHideBtn');
+    if (drawWordHidden) {
+        wordEl.innerHTML = drawWordCache;
+        wordEl.classList.remove('hidden-answer');
+        drawWordHidden = false;
+        btn.innerText = '🙈 隐藏答案';
+    } else {
+        drawWordCache = wordEl.innerHTML;
+        wordEl.innerText = '🙈 答案已隐藏，点击「显示答案」查看';
+        wordEl.classList.add('hidden-answer');
+        drawWordHidden = true;
+        btn.innerText = '👀 显示答案';
+    }
+}
 
 function getDrawModeWordList(mode) {
     let result = [];
@@ -1118,7 +1151,11 @@ function switchDrawMode(mode) {
     document.getElementById('btn-act-mode').classList.toggle('active', mode === 'act');
     document.getElementById('btn-act-mode').classList.toggle('secondary', mode !== 'act');
     document.getElementById('draw-rule-text').innerHTML = drawModeRules[mode];
-    document.getElementById('drawWord').innerText = `已切换到${drawModeLabels[mode]}，点击随机出题`;
+    const wordEl = document.getElementById('drawWord');
+    wordEl.innerText = `已切换到${drawModeLabels[mode]}，点击随机出题`;
+    wordEl.classList.remove('hidden-answer');
+    drawWordHidden = false;
+    document.getElementById('drawHideBtn').style.display = 'none';
     renderDrawAllWords();
 }
 function getDraw() {
@@ -1130,11 +1167,20 @@ function getDraw() {
         newWord = getUniqueWord(wordList, currentDrawMode);
     }
     wordEl.innerText = newWord;
+    wordEl.classList.remove('hidden-answer');
+    drawWordHidden = false;
+    const btn = document.getElementById('drawHideBtn');
+    btn.style.display = 'inline-block';
+    btn.innerText = '🙈 隐藏答案';
 }
 function resetDraw() {
     gameUsedWords[currentDrawMode] = [];
     const total = getDrawModeWordList(currentDrawMode).length;
-    document.getElementById('drawWord').innerText = `词库已重置（共 ${total} 个词），点击重新出题`;
+    const wordEl = document.getElementById('drawWord');
+    wordEl.innerText = `词库已重置（共 ${total} 个词），点击重新出题`;
+    wordEl.classList.remove('hidden-answer');
+    drawWordHidden = false;
+    document.getElementById('drawHideBtn').style.display = 'none';
 }
 
 // ========== 2. 默契大挑战 ==========
@@ -2363,6 +2409,7 @@ const relayTongueSentences = [
     "红鲤鱼与绿鲤鱼与驴",
     "扁担长，板凳宽，扁担没有板凳宽",
     "八百标兵奔北坡，炮兵并排北边跑",
+    "妈妈骑马，马慢妈妈骂马",
     "山上五棵树，架上五壶醋，林中五只鹿，箱里五条裤",
     "三山屹四水，四水绕三山",
     "牛郎恋刘娘，刘娘念牛郎",
@@ -2376,6 +2423,7 @@ const relayTongueSentences = [
     "白石白又滑，搬来白石搭白塔",
     "六十六岁的陆老头，盖了六十六间楼",
     "哥哥弟弟坡前坐，坡上卧着一只鹅",
+    "小猪扛锄头，吭哧吭哧走",
     "天空飘着一片霞，水上游来一群鸭",
     "地满红花红满天，天连碧水碧连天",
     "雾锁山头山锁雾，天连水尾水连天",
@@ -2393,8 +2441,9 @@ const relayTongueSentences = [
     "处处飞花飞处处",
     "声声笑语笑声声",
     "艳艳红花红艳艳",
+    "人怜我我怜人",
     "春回大地大回春"
-];      
+];
 let relayMode = 'simple';
 let relayPlayerCount = 4;
 let relayCurrentIdx = 0;
@@ -2462,11 +2511,10 @@ function randomTongue() {
     relaySentence = shuffleArr(relayTongueSentences)[0];
     relayPhase = 'idle';
     relayPlaying = false;
-    relayAnswerVisible = false;
-    document.getElementById('relayAnswerBox').style.display = 'none';
-    updateRelayAnswerBtn();
     relayHistory.unshift({ sentence: relaySentence, mode: 'tongue' });
     renderRelayHistory();
+    relayAnswerVisible = false;
+    toggleRelayAnswer();
     updateRelayUI();
 }
 function toggleRelayAnswer() {
@@ -2482,7 +2530,11 @@ function toggleRelayAnswer() {
     const box = document.getElementById('relayAnswerBox');
     if (relayAnswerVisible) {
         box.style.display = 'block';
-        box.innerText = relaySentence;
+        let hint = '原句答案：';
+        if (relayMode === 'tongue') hint = '绕口令答案：';
+        else if (relayPhase === 'first' || relayPhase === 'first_view') hint = '请第 1 位玩家记住这句话：';
+        else if (relayPhase === 'reveal') hint = '原句是：';
+        box.innerHTML = `<div style="font-size:16px;color:#666;margin-bottom:10px;">${hint}</div><div style="font-size:28px;color:#e91e63;font-weight:bold;line-height:1.5;">${relaySentence}</div>`;
     } else {
         box.style.display = 'none';
     }
@@ -2521,7 +2573,7 @@ function updateRelayUI() {
         return;
     }
     if (relayPhase === 'first_view') {
-        status.innerHTML = `<div style="font-size:16px;color:#666;margin-bottom:8px;">请第 1 位玩家记住这句话：</div><div style="font-size:20px;color:#e91e63;font-weight:bold;padding:15px;background:#fff5f8;border-radius:10px;line-height:1.6;">${relaySentence}</div>`;
+        status.innerHTML = `<div style="font-size:16px;color:#666;margin-bottom:10px;">请第 1 位玩家记住这句话：</div><div style="font-size:28px;color:#e91e63;font-weight:bold;padding:18px 15px;background:#fff5f8;border-radius:10px;line-height:1.5;">${relaySentence}</div>`;
         action.innerHTML = `<button class="btn" onclick="relayRemembered()">✅ 我记住了，开始传递</button>`;
         return;
     }
@@ -2538,7 +2590,7 @@ function updateRelayUI() {
         return;
     }
     if (relayPhase === 'reveal') {
-        status.innerHTML = `<div style="font-size:16px;color:#666;margin-bottom:8px;">原句是：</div><div style="font-size:20px;color:#e91e63;font-weight:bold;line-height:1.6;padding:15px;background:#fff5f8;border-radius:10px;">${relaySentence}</div>`;
+        status.innerHTML = `<div style="font-size:16px;color:#666;margin-bottom:10px;">原句是：</div><div style="font-size:28px;color:#e91e63;font-weight:bold;line-height:1.5;padding:18px 15px;background:#fff5f8;border-radius:10px;">${relaySentence}</div>`;
         action.innerHTML = `<div style="color:#666;margin-top:10px;">大家对比看还原了多少～</div>`;
         return;
     }
